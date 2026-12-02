@@ -8,13 +8,13 @@ một app phức tạp có số không ai kiểm được.
 | 10 | **Ý tưởng** | Có người dùng và tình huống cụ thể; có một con số cho biết app "dùng được". |
 | 20 | **Dữ liệu** | Bạn tự thu thập hoặc tuyển chọn và gán nhãn. Data card ghi rõ nguồn (phần nào tự làm, phần nào tải về), số lượng, cách gán, cách soát nhãn và license/riêng tư. Dữ liệu chia theo nguồn để không rò rỉ. |
 | 15 | **Model và train** | Train hoặc fine-tune thật trên dữ liệu của bạn. Lựa chọn (model, kích thước ảnh, augmentation...) có lý do. Có log. |
-| 25 | **Đo trung thực** | Đo trên test tách riêng, không dùng để train hay chọn cấu hình. Số đi kèm ví dụ lỗi cụ thể: model sai ở đâu, vì sao bạn nghĩ vậy. Nói rõ con số này đáng tin đến đâu (ít ảnh, ít nguồn...). Kết quả xấu nhưng phân tích tốt vẫn được điểm cao. |
+| 25 | **Đo trung thực** | Đo trên test tách riêng sau khi chốt mô hình. Phân tích ít nhất ba lỗi thật nếu có đủ. Nếu có dưới ba lỗi, ghi số lỗi và phân tích toàn bộ lỗi thấy được. Kèm ảnh cho các lỗi đã nêu và ghi giới hạn của phép đo. |
 | 20 | **App** | Chạy được theo hướng dẫn. Làm nhiều hơn vẽ box: đếm, cảnh báo, đo, quyết định... Có demo. |
 | 10 | **Report, chạy lại được** | REPORT đủ mục. Người khác làm theo hướng dẫn thì chạy được. |
 | +10 | **Sáng tạo / độ khó** | Ý tưởng lạ, ghép nhiều bài toán, dữ liệu khó tự làm, deploy thật (điện thoại, Pi, web công khai), hoặc một thí nghiệm cải tiến có so sánh công bằng. |
 
 **Trần 50 điểm** nếu một trong các điều sau xảy ra:
-- dữ liệu đo bị dùng để train hoặc chọn cấu hình;
+- tập test bị dùng để train hoặc chọn cấu hình;
 - số trong report không có log và không chạy lại ra được;
 - dataset có sẵn được dùng nguyên vẹn nhưng khai là tự làm.
 

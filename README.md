@@ -1,18 +1,42 @@
 # Lab N18 · App thị giác của riêng bạn
 
-**Đề bài, cả lab chỉ có một câu:** tự chuẩn bị một dataset, train một model trên dataset đó, rồi làm một app dùng
-model ấy.
+**K5 · L3 · Track 4 · Day 18.** Làm cá nhân hoặc theo nhóm. Thời lượng trên lớp là 2 giờ.
 
-Chủ đề, bài toán, công nghệ, cách làm, hình thức app: **bạn chọn hết.** Không có đáp án đúng, không có độ chính xác
-tối thiểu. Điểm nằm ở việc bạn làm thật, đo trung thực, và kể lại được.
+Tự chuẩn bị một bộ dữ liệu, train hoặc fine-tune mô hình trên bộ đó, rồi làm app dùng mô hình để đếm, cảnh báo hoặc hỗ trợ một quyết định. Xem [checkpoint](CHECKPOINTS.md), [quy định](RULES.md), [cách nộp](SUBMISSION.md) và [rubric](RUBRIC.md).
+
+Bạn chọn chủ đề, công cụ và mục tiêu chất lượng cho app. Rubric chấm cách làm, cách đo và khả năng chạy lại.
 
 ![Năm thứ bắt buộc: dataset, model, đo, app, report](assets/journey.svg)
 
-> **Hướng dẫn tương tác:** mở [`guide/index.html`](guide/index.html) trong trình duyệt (tải repo về, bấm đúp file).
-> 23 trang, mỗi trang một việc: máy gợi ý ý tưởng, chia dữ liệu không rò rỉ, trò chơi soát nhãn, đường cong train,
-> ngưỡng precision/recall, chống nhấp nháy cảnh báo, tự chấm theo rubric, checklist nộp bài.
->
-> [![Trang đầu của hướng dẫn](assets/guide-cover.jpg)](guide/index.html)
+## Bắt đầu
+
+Cài Git và Python 3.10 trở lên. Cài thư viện train và chạy app theo công cụ bạn chọn.
+
+1. Bấm **Fork** trên GitHub và đặt tên theo [mẫu repo bài nộp](SUBMISSION.md#tên-repo).
+2. Trong fork, mở **Code** → **HTTPS** và sao chép URL. Thay URL và tên thư mục trong hai lệnh sau bằng thông tin fork của bạn.
+
+   ```sh
+   git clone "https://github.com/tai-khoan/ten-fork.git"
+   cd "ten-fork"
+   ```
+
+3. Mở [`guide/index.html`](guide/index.html) từ thư mục vừa clone bằng trình duyệt. Theo [checkpoint](CHECKPOINTS.md) để làm lần lượt.
+4. Trước khi nộp, chạy `python verify.py` từ thư mục chứa `REPORT.md`. Lệnh dùng thư viện chuẩn của Python.
+
+[![Trang đầu của hướng dẫn tương tác](assets/guide-cover.jpg)](guide/index.html)
+
+### Môi trường Python trên Windows
+
+Nếu train hoặc chạy app trên Windows, tạo môi trường ở đường dẫn ngắn ngoài repo. Tên fork dài kết hợp với thư mục cài đặt của PyTorch có thể vượt giới hạn đường dẫn.
+
+```powershell
+$LabVenv = Join-Path $env:TEMP "ai20k-day18"
+python -m venv $LabVenv
+$LabPython = Join-Path $LabVenv "Scripts\python.exe"
+& $LabPython --version
+```
+
+Dùng `& $LabPython` thay cho `python` trong các lệnh bên dưới và trong guide. Ví dụ, để cài Ultralytics, chạy `& $LabPython -m pip install ultralytics`.
 
 ## Năm thứ cần có khi nộp
 
@@ -20,8 +44,8 @@ tối thiểu. Điểm nằm ở việc bạn làm thật, đo trung thực, và
 |---|---|---|
 | 1 | **Dataset của bạn** | Bạn tự thu thập hoặc tuyển chọn, rồi gán nhãn: ảnh điện thoại, video, screenshot, ảnh vẽ, ảnh tổng hợp... Được dựa trên dataset công khai nếu bạn thêm phần của mình, và ghi rõ phần nào tự làm, phần nào tải về, nguồn và license. |
 | 2 | **Model bạn tự train hoặc fine-tune** trên dataset đó | Framework nào cũng được. Chỉ chạy model pretrained thì chưa đủ. |
-| 3 | **Một phép đo trung thực** | Đo trên dữ liệu model chưa từng thấy khi train và khi chọn cấu hình. Có một con số, kèm vài ví dụ model sai. |
-| 4 | **Một app dùng model, có demo** | Web, mobile, bot chat, CLI, game, Raspberry Pi, extension... Demo bằng GIF, video, ảnh hoặc link. |
+| 3 | **Một phép đo trên test** | Giữ test riêng đến khi chốt mô hình. Ghi metric, giá trị và phân tích lỗi theo [mục 4 của báo cáo](REPORT.md#4-đo-trung-thực). |
+| 4 | **Một app dùng model, có demo** | Web, mobile, bot chat, CLI, game, Raspberry Pi, extension... Đặt demo trong `docs/demo/` hoặc khai báo ở mục App của báo cáo. |
 | 5 | **`REPORT.md`** | Theo khung có sẵn, cộng hướng dẫn để người khác chạy lại được. |
 
 ## Mọi thứ khác là tự do
@@ -50,48 +74,37 @@ torchvision, Hugging Face, công cụ không code, và cách dùng model zero-sh
 
 ## Gợi ý thời gian (2 giờ trên lớp)
 
-Chỉ là gợi ý; nhóm nào đi khác cũng được.
-
-| Mốc | Gợi ý |
-|---|---|
-| 0:00 | chọn ý tưởng, viết một câu "app làm gì, cho ai, con số nào cho biết nó dùng được" |
-| 0:10 | thu thập dữ liệu (ví dụ 60–200 ảnh, từ ≥ 3 nguồn hoặc buổi chụp khác nhau) |
-| 0:35 | gán nhãn, soát nhãn; chia train / val / test theo nguồn (trước khi augmentation), và gán nhãn phần test cẩn thận nhất |
-| 1:00 | train, chạy trên GPU Colab/Kaggle; trong lúc chờ thì dựng khung app |
-| 1:20 | đo trên val, xem ảnh sai, thử một thay đổi nếu còn giờ; chốt model rồi mới đo test |
-| 1:40 | nối model vào app, quay demo, viết REPORT |
+Xem [lịch và đầu ra từng chặng trong CHECKPOINTS.md](CHECKPOINTS.md). Tự kiểm đầu ra ở cuối mỗi chặng.
 
 ## Hai điều quyết định điểm
 
-**1. Đo trên thứ model chưa từng thấy.** Hai frame liền nhau của một video gần như giống hệt. Chia theo *nguồn*
-(video, buổi chụp, địa điểm), không chia theo từng ảnh. Val dùng để chọn epoch, ngưỡng, cấu hình; test chỉ đo một lần cho model đã chốt:
+**1. Đo trên dữ liệu model chưa từng thấy.** Hai frame liền nhau của một video gần như giống hệt. Chia theo *nguồn* (video, buổi chụp, địa điểm). Chọn checkpoint và ngưỡng trên val rồi mới đo test. Nếu báo thêm baseline zero-shot, chốt cả hai cấu hình trên val và đo mỗi cấu hình một lượt trên cùng test.
 
 ![Chia ngẫu nhiên theo ảnh dễ rò rỉ; chia theo nguồn tránh được phần lớn](assets/split.svg)
 
 **2. Một con số không đủ: nhìn ảnh sai, và chọn ngưỡng trên val theo cái giá của lỗi.** App an toàn cần recall cao; app
 tính tiền cần precision cao. Trên video, đừng để cảnh báo chớp theo từng frame.
 
-| Ngưỡng confidence đổi precision và recall | Bật cảnh báo sau N frame liền nhau |
-|---|---|
-| [![](assets/guide-measure.jpg)](guide/index.html#measure) | [![](assets/guide-logic.jpg)](guide/index.html#logic) |
+- [Thử ngưỡng confidence trên dữ liệu validation minh họa](guide/index.html#measure).
+- [Thử bật cảnh báo sau N frame liền nhau](guide/index.html#logic).
 
 ## Vài luật nhỏ
 
 - **Riêng tư.** Chụp người khác thì phải được họ đồng ý. Không đưa lên repo khuôn mặt hay biển số nhận diện được của
   người lạ: làm mờ, hoặc chọn chủ đề khác. Dữ liệu tải về phải ghi nguồn và license.
-- **Trung thực khi đo.** Dữ liệu dùng để đo không được dùng để train, và không được dùng để chọn cấu hình.
-  Frame liền nhau của cùng một video phải nằm trong cùng một split. Số trong report phải có log hoặc chạy lại được.
+- **Trung thực khi đo.** Dùng val để chọn cấu hình. Giữ test riêng đến khi chốt mô hình. Frame của cùng một video nằm trong cùng một split. Số trong report phải có log hoặc tái tạo được khi chạy lại.
 - **Trợ lý AI** được dùng để code. Bạn phải giải thích được mọi phần trong repo của mình.
 
 ## Nộp bài
 
-1. Dán URL repo GitHub **public** vào LMS. Repo gồm code, `REPORT.md`, file demo trong `docs/` (hoặc link) và
-   hướng dẫn chạy.
-2. Dataset hoặc weights lớn hơn ~50 MB: để trên Drive, Hugging Face hoặc GitHub Release, rồi dán link trong REPORT.
-3. Chạy `python verify.py`: nó chỉ kiểm tra sơ bộ: REPORT đủ mục, có số đo, có demo, không có file quá lớn. Nó không kiểm tra số đo của bạn có đúng hay không. Nó không chấm công nghệ bạn dùng.
+Nộp URL repo GitHub public vào mục Day 18 của Track 4 trên LMS trước **23:59 ngày làm lab, giờ Việt Nam**. Dùng [hướng dẫn nộp bài](SUBMISSION.md) để đặt tên repo, chuẩn bị các file và chạy `python verify.py` trước khi nộp.
 
 ## Cách chấm
 
 ![Rubric: 100 điểm + 10 bonus, trần 50 nếu đo sai](assets/rubric.svg)
 
 Chi tiết: [`RUBRIC.md`](RUBRIC.md). Tự chấm trước khi nộp: trang *Tự chấm theo rubric* trong hướng dẫn.
+
+## Góp ý bài lab (30 giây)
+
+[Mở form góp ý bài lab](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform) và chọn **Track 4**, **L3 · Day18**.
