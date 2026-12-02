@@ -1,0 +1,4 @@
+zero-shot CLIP ViT-B/32, prompt set 1 (val macro-F1 per prompt set: {0: 0.21460877431026684, 1: 0.2429669679817521}) | val macro-F1 0.2430 | test macro-F1 0.2204, accuracy 0.3203
+main (augmentation, full fine-tune) | val macro-F1 0.9925 | test macro-F1 0.9690, accuracy 0.9688
+no augmentation | val macro-F1 0.9699 | test macro-F1 0.9612, accuracy 0.9609
+frozen backbone | val macro-F1 0.8809 | test macro-F1 0.8342, accuracy 0.8359

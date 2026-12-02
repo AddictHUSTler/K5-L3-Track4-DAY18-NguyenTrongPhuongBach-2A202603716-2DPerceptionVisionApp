@@ -1,0 +1,15 @@
+Kết quả test: Macro-F1 = 0.9690
+Accuracy = 0.9688
+Số ảnh test = 128, số lỗi = 4
+Không dùng ngưỡng, lấy lớp có xác suất cao nhất.
+F1 angular_leaf_spot = 0.9535
+F1 bean_rust = 0.9655
+F1 healthy = 0.9880
+Confusion matrix (hàng = nhãn thật, cột = dự đoán), thứ tự: angular_leaf_spot, bean_rust, healthy
+[41, 2, 0]
+[1, 42, 0]
+[1, 0, 41]
+LỖI test_0006.jpg: thật=angular_leaf_spot, đoán=bean_rust, prob=0.86
+LỖI test_0037.jpg: thật=angular_leaf_spot, đoán=bean_rust, prob=0.99
+LỖI test_0050.jpg: thật=bean_rust, đoán=angular_leaf_spot, prob=0.89
+LỖI test_0115.jpg: thật=healthy, đoán=angular_leaf_spot, prob=0.60
