@@ -78,12 +78,12 @@
   <div class="body c31">
     <div class="col">
       <div class="scene"><svg class="fig" id="lbSvg" viewBox="0 0 760 360" role="img" aria-label="Năm công nhân, nhãn nháp có lỗi"></svg></div>
-      <div class="flow"><span>model lớn</span>→<span>nhãn <b>nháp</b></span>→<span>soát từng ảnh</span>→<span>sửa tay</span>→<span>train</span><span style="margin-left:auto;border-color:var(--s5)">test: gán tay 100%</span></div>
+      <div class="flow"><span>model lớn</span>→<span>nhãn <b>nháp</b></span>→<span>soát từng ảnh</span>→<span>sửa tay</span>→<span>train</span><span style="margin-left:auto;border-color:var(--s5)">test: soát từng ảnh bằng mắt</span></div>
     </div>
     <div class="col">
       <div class="card"><span class="lbl">Đã tìm <span id="lbScore">0</span> / 4</span><div class="list" id="lbList"></div>
         <div style="display:flex;gap:.6em;margin-top:.8em"><button class="btn ghost" id="lbShow">Hiện đáp án</button><button class="btn ghost" id="lbReset">Chơi lại</button></div></div>
-      <div class="callout"><b class="k">Vì sao test phải gán tay</b>Đo model nhỏ bằng nhãn của model lớn là đo "giống model lớn đến đâu", không phải "đúng đến đâu". Lỗi hệ thống của model lớn sẽ thành "đáp án".</div>
+      <div class="callout"><b class="k">Soát nhãn test</b>Gán tay hoặc rà từng ảnh và sửa nhãn nháp. Nếu giữ nguyên lỗi của model gán nhãn, phép đo cũng sẽ tính các lỗi đó là đáp án.</div>
     </div>
   </div>
 </section>

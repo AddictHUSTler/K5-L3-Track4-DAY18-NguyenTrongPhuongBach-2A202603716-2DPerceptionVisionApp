@@ -7,7 +7,7 @@
     #train .read{font-size:calc(var(--u)*1.12)}
   </style>
   <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Đọc đường cong trước khi đọc con số cuối.</h2>
-    <p class="lede">Kéo các thanh trượt. Ba điều mọi người gặp lần đầu: vài epoch đầu gần như bằng 0 (warm-up), từ đầu cần nhiều dữ liệu hơn hẳn fine-tune, và dữ liệu ít thì val đi xuống khi train quá lâu.</p></div></div>
+    <p class="lede">Kéo thanh trượt để xem điểm val thay đổi theo số ảnh, số epoch và cách khởi tạo. Theo dõi cả đường cong trước khi chọn checkpoint.</p></div></div>
   <div class="body c31">
     <div class="col">
       <div class="ctl">
@@ -20,7 +20,7 @@
     </div>
     <div class="col">
       <div class="card read"><span class="lbl">Đọc đồ thị</span><div id="trRead"></div></div>
-      <div class="callout warn"><b class="k">Thật, đo trong lab này</b>Fine-tune YOLO26n, 3 epoch trên CPU: score cao nhất 0.003, không vẽ được box nào. 30 epoch: test mAP50 0.26. Không phải code hỏng: 3 epoch vẫn nằm trọn trong giai đoạn warm-up mặc định (<code>warmup_epochs=3</code>), model chưa kịp học.</div>
+      <div class="callout warn"><b class="k">Điểm thấp khi mới train</b>Kiểm log xem mô hình còn ở giai đoạn warm-up hay không. Nếu chưa thấy box, kiểm lại nhãn và ngưỡng confidence. Ghi cấu hình và log trước khi so hai lượt chạy.</div>
       <div class="callout"><b class="k">Chọn epoch thế nào</b>Đừng chọn bằng tập test. Lấy epoch tốt nhất trên <b>val</b> (Ultralytics tự giữ <code>best.pt</code> theo val).</div>
     </div>
   </div>
@@ -29,27 +29,55 @@
 <section class="board" id="recipes" data-sec="s4" data-group="Train" data-title="Công thức theo công cụ" style="--c:var(--s4);--ct:var(--s4t)">
   <style>
     #recipes .tabs{display:flex;gap:calc(var(--u)*.45);flex-wrap:wrap}
-    #recipes .rc{display:none;grid-template-columns:1.5fr 1fr;gap:calc(var(--u)*1.4);min-height:0}
-    #recipes .rc.on{display:grid}
+    #recipes .rc{display:none;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(var(--u)*1.4);min-height:0}
+    #recipes .rc.on{display:grid;align-content:start;overflow:auto}
     #recipes pre.code{font-size:calc(var(--u)*.98);max-height:100%}
-    #recipes .side{display:flex;flex-direction:column;gap:calc(var(--u)*.8)}
+    #recipes .side{display:flex;flex-direction:column;gap:calc(var(--u)*.8);min-width:0}
+    #recipes .side > p{margin:0}
+    @media (max-width: 860px), (max-height: 430px){#recipes .rc{grid-template-columns:minmax(0,1fr)}}
   </style>
-  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Công cụ nào cũng được. Đây là điểm bắt đầu cho vài lựa chọn phổ biến.</h2>
-    <p class="lede">Mỗi công thức là bản tối thiểu để chạy được. Chọn theo bài toán bạn đã chọn, và theo thứ bạn đã quen.</p></div></div>
+  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Train theo công cụ bạn chọn</h2>
+    <p class="lede">Ví dụ Ultralytics bên dưới minh họa detection. Các tab còn lại là khung để bắt đầu theo công cụ bạn chọn.</p></div></div>
   <div class="tabs chips" id="rcTabs"></div>
   <div class="body" id="rcBody" style="margin-top:calc(var(--u)*1)">
-    <div class="rc" data-r="Ultralytics · detect / segment / pose / classify">
-<pre class="code"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+    <div class="rc" data-r="Ultralytics · detection">
+      <div class="side">
+        <div class="card tint"><h4>Chuẩn bị</h4><p class="small">Cài bằng <code>python -m pip install ultralytics</code>. Trên Windows, xem <a href="../README.md#môi-trường-python-trên-windows">cách gọi Python của môi trường</a>. Chạy các khối từ gốc repo.</p></div>
+        <div class="callout"><b class="k">dataset/data.yaml</b>Đặt YAML cùng cấp với <code>images/</code> và <code>labels/</code> trong <code>dataset/</code>. Tạo các thư mục <code>train/</code>, <code>val/</code> và <code>test/</code> cho cả ảnh và nhãn. Đổi <code>names</code> theo nhãn của bạn.
+<pre class="term nocopy">train: images/train
+val: images/val
+test: images/test
+names: {0: mu, 1: khong_mu}</pre></div>
+        <p class="small"><b>1. Train.</b> Mẫu dùng CPU. Nếu đã có GPU, có thể thử <code>device=0</code>, <code>imgsz=640</code> và <code>epochs=50</code> khi đủ thời gian.</p>
+<pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 
-model = YOLO(<span class="s">"yolo26n.pt"</span>)          <span class="c"># -seg.pt, -pose.pt, -cls.pt cho bài khác</span>
-model.train(data=<span class="s">"data.yaml"</span>, epochs=<span class="n">50</span>, imgsz=<span class="n">640</span>, seed=<span class="n">0</span>)
-metrics = model.val(data=<span class="s">"data.yaml"</span>, split=<span class="s">"test"</span>)   <span class="c"># chỉ chạy một lần, ở cuối</span>
-print(metrics.box.map50, metrics.box.map)
+data = str(Path(<span class="s">"dataset/data.yaml"</span>).resolve())
+model = YOLO(<span class="s">"yolo26n.pt"</span>)
+model.train(data=data, epochs=<span class="n">10</span>, imgsz=<span class="n">192</span>, batch=<span class="n">8</span>,
+            device=<span class="s">"cpu"</span>, workers=<span class="n">0</span>, seed=<span class="n">0</span>)
+print(model.trainer.save_dir)</pre>
+      </div>
+      <div class="side">
+        <p class="small"><b>2. Chọn ngưỡng trên val.</b> <a href="../SUBMISSION.md#lưu-log-và-weights">Chép log và <code>best.pt</code></a> rồi chạy khối dưới. So ảnh dự đoán trong <code>runs/val-preview/</code> với nhãn val. Chọn ngưỡng phù hợp với mức báo nhầm và bỏ sót mà app chấp nhận.</p>
+<pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 
-r = model(<span class="s">"anh.jpg"</span>)[<span class="n">0</span>]                    <span class="c"># dùng trong app</span>
-<span class="k">for</span> b <span class="k">in</span> r.boxes: print(r.names[int(b.cls)], float(b.conf))</pre>
-      <div class="side"><div class="card tint"><h4>Hợp khi</h4><p class="small">Detection, segmentation, keypoint với nhãn định dạng YOLO. Đổi task thì đổi cả định dạng nhãn (pose cần <code>kpt_shape</code> trong data.yaml) và cách đọc kết quả trong app.</p></div>
-        <div class="callout"><b class="k">data.yaml</b><code>path</code>, <code>train</code>, <code>val</code>, <code>test</code>, <code>names</code>. Đường dẫn tuyệt đối cho Colab đỡ lỗi.</div></div>
+model = YOLO(<span class="s">"models/final.pt"</span>)
+project = str(Path(<span class="s">"runs/val-preview"</span>).resolve())
+<span class="k">for</span> conf <span class="k">in</span> (<span class="n">0.2</span>, <span class="n">0.4</span>, <span class="n">0.6</span>):
+    model.predict(<span class="s">"dataset/images/val"</span>, conf=conf, save=<span class="k">True</span>,
+                  project=project, name=<span class="s">f"conf-{conf:g}"</span>)</pre>
+        <p class="small">Ghi một dòng chứa ngưỡng đã chọn vào <code>models/conf.txt</code>, dùng dấu chấm thập phân. Các mẫu app sẽ đọc tệp này.</p>
+        <p class="small"><b>3. Đo test.</b> Chạy sau khi chốt cấu hình trên val. mAP tính trên nhiều ngưỡng. Nếu báo precision và recall tại ngưỡng vận hành, dùng giá trị trong <code>models/conf.txt</code>.</p>
+<pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+
+data = str(Path(<span class="s">"dataset/data.yaml"</span>).resolve())
+model = YOLO(<span class="s">"models/final.pt"</span>)
+metrics = model.val(data=data, split=<span class="s">"test"</span>, workers=<span class="n">0</span>)
+print(<span class="s">f"Kết quả test: mAP50 = {metrics.box.map50:.3f}, mAP50-95 = {metrics.box.map:.3f}"</span>)</pre>
+      </div>
     </div>
     <div class="rc" data-r="torchvision · classification (fine-tune)">
 <pre class="code"><span class="k">import</span> torch, torchvision <span class="k">as</span> tv
@@ -93,7 +121,7 @@ model = AutoModelForImageClassification.from_pretrained(
         <p>YOLO-World, Grounding DINO, CLIP, SAM 3 nhận text prompt, không cần train (SAM và SAM 2 nhận point hoặc box). Dùng chúng để:</p>
         <ul class="t"><li>làm <b>nhãn nháp</b> (rồi sửa tay);</li><li>làm <b>baseline</b>: model bạn train có hơn zero-shot không, trên cùng tập test? Kết quả nào cũng là một phát hiện đáng viết.</li></ul></div>
       <div class="side"><div class="callout bad"><b class="k">Không đạt</b>App chỉ gọi model zero-shot, không train gì: thiếu mục "model bạn tự train".</div>
-        <div class="callout ok"><b class="k">Bonus</b>Bảng so sánh công bằng: zero-shot vs model của bạn, cùng tập test; ngưỡng của mỗi model chọn riêng trên val.</div></div>
+        <div class="callout ok"><b class="k">Bonus</b>Chốt cấu hình và ngưỡng của cả hai model trên val. Sau đó đo mỗi model một lượt trên cùng test và báo cả hai kết quả.</div></div>
     </div>
   </div>
 </section>
@@ -122,7 +150,7 @@ model = AutoModelForImageClassification.from_pretrained(
           <tr><td>s_model</td><td>yolo26s</td><td class="n">0.68</td><td class="n">–</td><td class="n">95</td></tr>
           <tr class="sel"><td>final</td><td>more_night + yolo26n</td><td class="n">0.66</td><td class="n">0.58</td><td class="n">38</td></tr>
         </tbody></table>
-      <p class="toy" style="margin:0">Bảng ví dụ. Cột test chỉ điền một lần, cho model đã chốt bằng val. File CSV do tool ghi ra (ví dụ <code>results.csv</code>) hoặc output của lệnh đo là đủ làm log; bảng gõ tay thì chưa.</p>
+      <p class="toy" style="margin:0">So các phiên bản bằng val. Điền test cho model cuối. Nếu báo thêm baseline zero-shot đã chốt trên val, điền thêm một dòng cho baseline đó. <a href="../SUBMISSION.md#lưu-log-và-weights">Lưu đầu ra của lệnh đo</a>.</p>
       <div class="callout"><b class="k">Vì sao chọn final là n chứ không phải s?</b>s cao hơn 0.02 trên val nhưng chậm gấp 2.5 lần; app chạy webcam cần &lt; 50 ms. Lý do như vậy đáng điểm hơn một con số cao.</div>
     </div>
     <div class="col q" id="expQuiz"></div>
@@ -139,7 +167,7 @@ model = AutoModelForImageClassification.from_pretrained(
     #measure .grid3 span{font-size:calc(var(--u)*.95);color:var(--ink3)}
   </style>
   <div class="head"><div><div class="kick"><b>5</b>Đo</div><h2>Một model, nhiều con số: tuỳ bạn đặt ngưỡng confidence ở đâu.</h2>
-    <p class="lede">Mỗi chấm là một dự đoán, xếp theo confidence. <b style="color:var(--ok)">Xanh</b> = trúng một vật thật, <b style="color:var(--bad)">đỏ</b> = báo nhầm. 24 vật thật trong tập test. Với detection, &ldquo;trúng&rdquo; nghĩa là đúng class và IoU với box thật ≥ 0.5. Kéo ngưỡng.</p></div></div>
+    <p class="lede">Tập validation minh họa có 24 vật. Mỗi chấm là một dự đoán, xếp theo confidence. <b style="color:var(--ok)">Xanh</b> là đúng lớp và IoU ≥ 0.5, <b style="color:var(--bad)">đỏ</b> là báo nhầm. Thử kéo ngưỡng trên val. Dùng ngưỡng đã chọn khi báo precision và recall trên test.</p></div></div>
   <div class="body c31">
     <div class="col">
       <div class="range"><span>Ngưỡng conf</span><input type="range" id="msT" min="0.05" max="0.95" step="0.01" value="0.5"><output id="msTO"></output></div>
@@ -173,7 +201,7 @@ model = AutoModelForImageClassification.from_pretrained(
   <div class="body c2">
     <div class="types" id="erTypes"></div>
     <div class="col"><div class="card det" id="erDet" style="flex:1"></div>
-      <div class="callout ok"><b class="k">REPORT mục 4</b>2–4 ảnh sai thật của model bạn, mỗi ảnh một câu: loại lỗi gì, đoán vì sao. Cách nhanh: chạy model trên val, xếp ảnh theo số lỗi, xem 8 ảnh tệ nhất. Ảnh sai trên test chỉ xem sau khi đã chốt model, để viết REPORT, không để chỉnh tiếp.</div></div>
+      <div class="callout ok"><b class="k">REPORT mục 4</b>Dùng ảnh lỗi trên val để cải tiến. Với test, phân tích ít nhất ba lỗi thật và kèm ảnh. Nếu ít hơn ba, ghi số lỗi và phân tích tất cả. Nếu có 0 lỗi, ghi rõ và nêu giới hạn của tập test.</div></div>
   </div>
 </section>
 

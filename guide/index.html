@@ -235,6 +235,7 @@ svg text{font-family:var(--f-body)}
       <div class="lbl" style="--c:var(--s0)">Lab N18 · Track 4 · 2D perception</div>
       <h1>App thị giác<br><em>của riêng bạn</em></h1>
       <p class="one"><b>Tự làm một dataset, train một model trên nó, rồi làm một app dùng model đó.</b> Chủ đề, bài toán, công cụ, hình thức app: bạn chọn.</p>
+      <p class="small">Làm cá nhân hoặc theo nhóm. Xem <a href="../CHECKPOINTS.md">mốc thực hành</a> và <a href="../SUBMISSION.md">cách nộp bài</a>.</p>
       <div class="must">
         <i style="background:var(--s2)">1</i><span><b>Dataset của bạn</b>: tự thu thập, gán nhãn</span>
         <i style="background:var(--s4)">2</i><span><b>Model bạn tự train</b> hoặc fine-tune trên dataset đó</span>
@@ -487,12 +488,12 @@ svg text{font-family:var(--f-body)}
   <div class="body c31">
     <div class="col">
       <div class="scene"><svg class="fig" id="lbSvg" viewBox="0 0 760 360" role="img" aria-label="Năm công nhân, nhãn nháp có lỗi"></svg></div>
-      <div class="flow"><span>model lớn</span>→<span>nhãn <b>nháp</b></span>→<span>soát từng ảnh</span>→<span>sửa tay</span>→<span>train</span><span style="margin-left:auto;border-color:var(--s5)">test: gán tay 100%</span></div>
+      <div class="flow"><span>model lớn</span>→<span>nhãn <b>nháp</b></span>→<span>soát từng ảnh</span>→<span>sửa tay</span>→<span>train</span><span style="margin-left:auto;border-color:var(--s5)">test: soát từng ảnh bằng mắt</span></div>
     </div>
     <div class="col">
       <div class="card"><span class="lbl">Đã tìm <span id="lbScore">0</span> / 4</span><div class="list" id="lbList"></div>
         <div style="display:flex;gap:.6em;margin-top:.8em"><button class="btn ghost" id="lbShow">Hiện đáp án</button><button class="btn ghost" id="lbReset">Chơi lại</button></div></div>
-      <div class="callout"><b class="k">Vì sao test phải gán tay</b>Đo model nhỏ bằng nhãn của model lớn là đo "giống model lớn đến đâu", không phải "đúng đến đâu". Lỗi hệ thống của model lớn sẽ thành "đáp án".</div>
+      <div class="callout"><b class="k">Soát nhãn test</b>Gán tay hoặc rà từng ảnh và sửa nhãn nháp. Nếu giữ nguyên lỗi của model gán nhãn, phép đo cũng sẽ tính các lỗi đó là đáp án.</div>
     </div>
   </div>
 </section>
@@ -539,7 +540,7 @@ svg text{font-family:var(--f-body)}
     #train .read{font-size:calc(var(--u)*1.12)}
   </style>
   <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Đọc đường cong trước khi đọc con số cuối.</h2>
-    <p class="lede">Kéo các thanh trượt. Ba điều mọi người gặp lần đầu: vài epoch đầu gần như bằng 0 (warm-up), từ đầu cần nhiều dữ liệu hơn hẳn fine-tune, và dữ liệu ít thì val đi xuống khi train quá lâu.</p></div></div>
+    <p class="lede">Kéo thanh trượt để xem điểm val thay đổi theo số ảnh, số epoch và cách khởi tạo. Theo dõi cả đường cong trước khi chọn checkpoint.</p></div></div>
   <div class="body c31">
     <div class="col">
       <div class="ctl">
@@ -552,7 +553,7 @@ svg text{font-family:var(--f-body)}
     </div>
     <div class="col">
       <div class="card read"><span class="lbl">Đọc đồ thị</span><div id="trRead"></div></div>
-      <div class="callout warn"><b class="k">Thật, đo trong lab này</b>Fine-tune YOLO26n, 3 epoch trên CPU: score cao nhất 0.003, không vẽ được box nào. 30 epoch: test mAP50 0.26. Không phải code hỏng: 3 epoch vẫn nằm trọn trong giai đoạn warm-up mặc định (<code>warmup_epochs=3</code>), model chưa kịp học.</div>
+      <div class="callout warn"><b class="k">Điểm thấp khi mới train</b>Kiểm log xem mô hình còn ở giai đoạn warm-up hay không. Nếu chưa thấy box, kiểm lại nhãn và ngưỡng confidence. Ghi cấu hình và log trước khi so hai lượt chạy.</div>
       <div class="callout"><b class="k">Chọn epoch thế nào</b>Đừng chọn bằng tập test. Lấy epoch tốt nhất trên <b>val</b> (Ultralytics tự giữ <code>best.pt</code> theo val).</div>
     </div>
   </div>
@@ -561,27 +562,55 @@ svg text{font-family:var(--f-body)}
 <section class="board" id="recipes" data-sec="s4" data-group="Train" data-title="Công thức theo công cụ" style="--c:var(--s4);--ct:var(--s4t)">
   <style>
     #recipes .tabs{display:flex;gap:calc(var(--u)*.45);flex-wrap:wrap}
-    #recipes .rc{display:none;grid-template-columns:1.5fr 1fr;gap:calc(var(--u)*1.4);min-height:0}
-    #recipes .rc.on{display:grid}
+    #recipes .rc{display:none;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(var(--u)*1.4);min-height:0}
+    #recipes .rc.on{display:grid;align-content:start;overflow:auto}
     #recipes pre.code{font-size:calc(var(--u)*.98);max-height:100%}
-    #recipes .side{display:flex;flex-direction:column;gap:calc(var(--u)*.8)}
+    #recipes .side{display:flex;flex-direction:column;gap:calc(var(--u)*.8);min-width:0}
+    #recipes .side > p{margin:0}
+    @media (max-width: 860px), (max-height: 430px){#recipes .rc{grid-template-columns:minmax(0,1fr)}}
   </style>
-  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Công cụ nào cũng được. Đây là điểm bắt đầu cho vài lựa chọn phổ biến.</h2>
-    <p class="lede">Mỗi công thức là bản tối thiểu để chạy được. Chọn theo bài toán bạn đã chọn, và theo thứ bạn đã quen.</p></div></div>
+  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Train theo công cụ bạn chọn</h2>
+    <p class="lede">Ví dụ Ultralytics bên dưới minh họa detection. Các tab còn lại là khung để bắt đầu theo công cụ bạn chọn.</p></div></div>
   <div class="tabs chips" id="rcTabs"></div>
   <div class="body" id="rcBody" style="margin-top:calc(var(--u)*1)">
-    <div class="rc" data-r="Ultralytics · detect / segment / pose / classify">
-<pre class="code"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+    <div class="rc" data-r="Ultralytics · detection">
+      <div class="side">
+        <div class="card tint"><h4>Chuẩn bị</h4><p class="small">Cài bằng <code>python -m pip install ultralytics</code>. Trên Windows, xem <a href="../README.md#môi-trường-python-trên-windows">cách gọi Python của môi trường</a>. Chạy các khối từ gốc repo.</p></div>
+        <div class="callout"><b class="k">dataset/data.yaml</b>Đặt YAML cùng cấp với <code>images/</code> và <code>labels/</code> trong <code>dataset/</code>. Tạo các thư mục <code>train/</code>, <code>val/</code> và <code>test/</code> cho cả ảnh và nhãn. Đổi <code>names</code> theo nhãn của bạn.
+<pre class="term nocopy">train: images/train
+val: images/val
+test: images/test
+names: {0: mu, 1: khong_mu}</pre></div>
+        <p class="small"><b>1. Train.</b> Mẫu dùng CPU. Nếu đã có GPU, có thể thử <code>device=0</code>, <code>imgsz=640</code> và <code>epochs=50</code> khi đủ thời gian.</p>
+<pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 
-model = YOLO(<span class="s">"yolo26n.pt"</span>)          <span class="c"># -seg.pt, -pose.pt, -cls.pt cho bài khác</span>
-model.train(data=<span class="s">"data.yaml"</span>, epochs=<span class="n">50</span>, imgsz=<span class="n">640</span>, seed=<span class="n">0</span>)
-metrics = model.val(data=<span class="s">"data.yaml"</span>, split=<span class="s">"test"</span>)   <span class="c"># chỉ chạy một lần, ở cuối</span>
-print(metrics.box.map50, metrics.box.map)
+data = str(Path(<span class="s">"dataset/data.yaml"</span>).resolve())
+model = YOLO(<span class="s">"yolo26n.pt"</span>)
+model.train(data=data, epochs=<span class="n">10</span>, imgsz=<span class="n">192</span>, batch=<span class="n">8</span>,
+            device=<span class="s">"cpu"</span>, workers=<span class="n">0</span>, seed=<span class="n">0</span>)
+print(model.trainer.save_dir)</pre>
+      </div>
+      <div class="side">
+        <p class="small"><b>2. Chọn ngưỡng trên val.</b> <a href="../SUBMISSION.md#lưu-log-và-weights">Chép log và <code>best.pt</code></a> rồi chạy khối dưới. So ảnh dự đoán trong <code>runs/val-preview/</code> với nhãn val. Chọn ngưỡng phù hợp với mức báo nhầm và bỏ sót mà app chấp nhận.</p>
+<pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 
-r = model(<span class="s">"anh.jpg"</span>)[<span class="n">0</span>]                    <span class="c"># dùng trong app</span>
-<span class="k">for</span> b <span class="k">in</span> r.boxes: print(r.names[int(b.cls)], float(b.conf))</pre>
-      <div class="side"><div class="card tint"><h4>Hợp khi</h4><p class="small">Detection, segmentation, keypoint với nhãn định dạng YOLO. Đổi task thì đổi cả định dạng nhãn (pose cần <code>kpt_shape</code> trong data.yaml) và cách đọc kết quả trong app.</p></div>
-        <div class="callout"><b class="k">data.yaml</b><code>path</code>, <code>train</code>, <code>val</code>, <code>test</code>, <code>names</code>. Đường dẫn tuyệt đối cho Colab đỡ lỗi.</div></div>
+model = YOLO(<span class="s">"models/final.pt"</span>)
+project = str(Path(<span class="s">"runs/val-preview"</span>).resolve())
+<span class="k">for</span> conf <span class="k">in</span> (<span class="n">0.2</span>, <span class="n">0.4</span>, <span class="n">0.6</span>):
+    model.predict(<span class="s">"dataset/images/val"</span>, conf=conf, save=<span class="k">True</span>,
+                  project=project, name=<span class="s">f"conf-{conf:g}"</span>)</pre>
+        <p class="small">Ghi một dòng chứa ngưỡng đã chọn vào <code>models/conf.txt</code>, dùng dấu chấm thập phân. Các mẫu app sẽ đọc tệp này.</p>
+        <p class="small"><b>3. Đo test.</b> Chạy sau khi chốt cấu hình trên val. mAP tính trên nhiều ngưỡng. Nếu báo precision và recall tại ngưỡng vận hành, dùng giá trị trong <code>models/conf.txt</code>.</p>
+<pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+
+data = str(Path(<span class="s">"dataset/data.yaml"</span>).resolve())
+model = YOLO(<span class="s">"models/final.pt"</span>)
+metrics = model.val(data=data, split=<span class="s">"test"</span>, workers=<span class="n">0</span>)
+print(<span class="s">f"Kết quả test: mAP50 = {metrics.box.map50:.3f}, mAP50-95 = {metrics.box.map:.3f}"</span>)</pre>
+      </div>
     </div>
     <div class="rc" data-r="torchvision · classification (fine-tune)">
 <pre class="code"><span class="k">import</span> torch, torchvision <span class="k">as</span> tv
@@ -625,7 +654,7 @@ model = AutoModelForImageClassification.from_pretrained(
         <p>YOLO-World, Grounding DINO, CLIP, SAM 3 nhận text prompt, không cần train (SAM và SAM 2 nhận point hoặc box). Dùng chúng để:</p>
         <ul class="t"><li>làm <b>nhãn nháp</b> (rồi sửa tay);</li><li>làm <b>baseline</b>: model bạn train có hơn zero-shot không, trên cùng tập test? Kết quả nào cũng là một phát hiện đáng viết.</li></ul></div>
       <div class="side"><div class="callout bad"><b class="k">Không đạt</b>App chỉ gọi model zero-shot, không train gì: thiếu mục "model bạn tự train".</div>
-        <div class="callout ok"><b class="k">Bonus</b>Bảng so sánh công bằng: zero-shot vs model của bạn, cùng tập test; ngưỡng của mỗi model chọn riêng trên val.</div></div>
+        <div class="callout ok"><b class="k">Bonus</b>Chốt cấu hình và ngưỡng của cả hai model trên val. Sau đó đo mỗi model một lượt trên cùng test và báo cả hai kết quả.</div></div>
     </div>
   </div>
 </section>
@@ -654,7 +683,7 @@ model = AutoModelForImageClassification.from_pretrained(
           <tr><td>s_model</td><td>yolo26s</td><td class="n">0.68</td><td class="n">–</td><td class="n">95</td></tr>
           <tr class="sel"><td>final</td><td>more_night + yolo26n</td><td class="n">0.66</td><td class="n">0.58</td><td class="n">38</td></tr>
         </tbody></table>
-      <p class="toy" style="margin:0">Bảng ví dụ. Cột test chỉ điền một lần, cho model đã chốt bằng val. File CSV do tool ghi ra (ví dụ <code>results.csv</code>) hoặc output của lệnh đo là đủ làm log; bảng gõ tay thì chưa.</p>
+      <p class="toy" style="margin:0">So các phiên bản bằng val. Điền test cho model cuối. Nếu báo thêm baseline zero-shot đã chốt trên val, điền thêm một dòng cho baseline đó. <a href="../SUBMISSION.md#lưu-log-và-weights">Lưu đầu ra của lệnh đo</a>.</p>
       <div class="callout"><b class="k">Vì sao chọn final là n chứ không phải s?</b>s cao hơn 0.02 trên val nhưng chậm gấp 2.5 lần; app chạy webcam cần &lt; 50 ms. Lý do như vậy đáng điểm hơn một con số cao.</div>
     </div>
     <div class="col q" id="expQuiz"></div>
@@ -671,7 +700,7 @@ model = AutoModelForImageClassification.from_pretrained(
     #measure .grid3 span{font-size:calc(var(--u)*.95);color:var(--ink3)}
   </style>
   <div class="head"><div><div class="kick"><b>5</b>Đo</div><h2>Một model, nhiều con số: tuỳ bạn đặt ngưỡng confidence ở đâu.</h2>
-    <p class="lede">Mỗi chấm là một dự đoán, xếp theo confidence. <b style="color:var(--ok)">Xanh</b> = trúng một vật thật, <b style="color:var(--bad)">đỏ</b> = báo nhầm. 24 vật thật trong tập test. Với detection, &ldquo;trúng&rdquo; nghĩa là đúng class và IoU với box thật ≥ 0.5. Kéo ngưỡng.</p></div></div>
+    <p class="lede">Tập validation minh họa có 24 vật. Mỗi chấm là một dự đoán, xếp theo confidence. <b style="color:var(--ok)">Xanh</b> là đúng lớp và IoU ≥ 0.5, <b style="color:var(--bad)">đỏ</b> là báo nhầm. Thử kéo ngưỡng trên val. Dùng ngưỡng đã chọn khi báo precision và recall trên test.</p></div></div>
   <div class="body c31">
     <div class="col">
       <div class="range"><span>Ngưỡng conf</span><input type="range" id="msT" min="0.05" max="0.95" step="0.01" value="0.5"><output id="msTO"></output></div>
@@ -705,7 +734,7 @@ model = AutoModelForImageClassification.from_pretrained(
   <div class="body c2">
     <div class="types" id="erTypes"></div>
     <div class="col"><div class="card det" id="erDet" style="flex:1"></div>
-      <div class="callout ok"><b class="k">REPORT mục 4</b>2–4 ảnh sai thật của model bạn, mỗi ảnh một câu: loại lỗi gì, đoán vì sao. Cách nhanh: chạy model trên val, xếp ảnh theo số lỗi, xem 8 ảnh tệ nhất. Ảnh sai trên test chỉ xem sau khi đã chốt model, để viết REPORT, không để chỉnh tiếp.</div></div>
+      <div class="callout ok"><b class="k">REPORT mục 4</b>Dùng ảnh lỗi trên val để cải tiến. Với test, phân tích ít nhất ba lỗi thật và kèm ảnh. Nếu ít hơn ba, ghi số lỗi và phân tích tất cả. Nếu có 0 lỗi, ghi rõ và nêu giới hạn của tập test.</div></div>
   </div>
 </section>
 
@@ -738,7 +767,7 @@ model = AutoModelForImageClassification.from_pretrained(
     #app pre.code{font-size:calc(var(--u)*.95);flex:1;min-height:0}
   </style>
   <div class="head"><div><div class="kick"><b>6</b>App</div><h2>Model chỉ trả về box, mask, keypoint và số. App biến chúng thành một quyết định cho người dùng.</h2>
-    <p class="lede">Hầu hết app có ba lớp. Lớp giữa (luật) là nơi ý tưởng của bạn sống: đếm, so ngưỡng, đo khoảng cách, nhớ qua nhiều frame. Chọn một hình thức app để xem khung code.</p></div></div>
+    <p class="lede">Chọn một kiểu app để xem cách đếm, cảnh báo hoặc đo. Các mẫu chạy YOLO đọc ngưỡng từ <code>models/conf.txt</code>. <a href="#recipes" data-go="recipes">Chọn ngưỡng trên val</a> trước khi chạy.</p></div></div>
   <div class="body c12">
     <div class="col">
       <div class="arch"><svg class="fig" viewBox="0 0 520 300" role="img" aria-label="Ba lớp: model, luật, giao diện">
@@ -776,7 +805,10 @@ model = AutoModelForImageClassification.from_pretrained(
       <div class="ctl"><div class="range"><span>Bật sau N frame</span><input type="range" id="lgN" min="1" max="8" value="1"><output id="lgNO"></output></div>
         <div class="range"><span>Tắt sau M frame liền không thấy</span><input type="range" id="lgM" min="1" max="8" value="1"><output id="lgMO"></output></div></div>
       <div class="tl"><svg class="fig" id="lgSvg" viewBox="0 0 760 250" role="img" aria-label="Dòng thời gian: thực tế, model, cảnh báo"></svg></div>
-      <pre class="code" style="font-size:calc(var(--u)*.95)"><span class="k">def</span> <span class="n">update</span>(seen):            <span class="c"># gọi mỗi frame, seen = model có thấy không</span>
+      <pre class="code" style="font-size:calc(var(--u)*.95)">S = {"on_run": 0, "off_run": 0, "alert": False}
+N, M = 3, 5  <span class="c"># số frame cần để bật và tắt</span>
+
+<span class="k">def</span> <span class="n">update</span>(seen):
     S[<span class="s">"on_run"</span>]  = S[<span class="s">"on_run"</span>] + <span class="n">1</span> <span class="k">if</span> seen <span class="k">else</span> <span class="n">0</span>
     S[<span class="s">"off_run"</span>] = <span class="n">0</span> <span class="k">if</span> seen <span class="k">else</span> S[<span class="s">"off_run"</span>] + <span class="n">1</span>
     <span class="k">if</span> S[<span class="s">"on_run"</span>]  &gt;= N: S[<span class="s">"alert"</span>] = <span class="k">True</span>
@@ -812,7 +844,7 @@ model = AutoModelForImageClassification.from_pretrained(
     <div class="body c3">
       <div class="card"><h4>Quay màn hình</h4><p class="small">macOS: <kbd>⌘</kbd><kbd>⇧</kbd><kbd>5</kbd>. Windows: <kbd>Win</kbd><kbd>Alt</kbd><kbd>R</kbd> hoặc Snipping Tool. Linux: OBS, Kazam.</p></div>
       <div class="card"><h4>Sang GIF nhỏ</h4><pre class="code" style="font-size:calc(var(--u)*.85)">ffmpeg -i demo.mov -vf "fps=8,scale=720:-1" docs/demo.gif</pre><p class="small muted">Dưới 10 MB để GitHub hiển thị. Dài hơn: mp4 trong <code>docs/</code> hoặc link YouTube/Drive.</p></div>
-      <div class="card"><h4>Không quay được?</h4><p class="small">3–4 ảnh chụp màn hình có chú thích trong <code>docs/</code> cũng đạt. App deploy được (HF Spaces, Streamlit Cloud): dán link vào mục App.</p></div>
+      <div class="card"><h4>Không quay được?</h4><p class="small">3–4 ảnh chụp màn hình có chú thích trong <code>docs/demo/</code> cũng đạt. Với app đã deploy, ghi <code>Demo: https://…</code> ở mục App.</p></div>
     </div>
   </div>
 </section>
@@ -868,10 +900,10 @@ model = AutoModelForImageClassification.from_pretrained(
     #rubric .bar .cap{position:absolute;left:45.45%;top:-3px;bottom:-3px;width:2px;background:var(--bad)}
   </style>
   <div class="head"><div><div class="kick"><b>8</b>Nộp</div><h2>Tự chấm trước khi nộp: mỗi tiêu chí, bạn đang ở mức nào?</h2>
-    <p class="lede">Rê chuột lên một mức để đọc mô tả. Đây là RUBRIC.md của lab, rút gọn. Người chấm dùng đúng bảng này.</p></div></div>
+    <p class="lede">Rê chuột lên một mức để đọc mô tả. Xem tiêu chí đầy đủ trong <a href="../RUBRIC.md">rubric của bài</a>.</p></div></div>
   <div class="body c21">
     <div class="col"><div class="rows" id="rbRows"></div>
-      <label class="check" style="margin-top:calc(var(--u)*.6)"><input type="checkbox" id="rbCap"><span><b style="color:var(--bad)">Cờ đỏ:</b> test lẫn vào train hoặc dùng để chọn cấu hình · số không có log · dataset tải sẵn khai là tự làm → <b>trần 50</b></span></label>
+      <label class="check" style="margin-top:calc(var(--u)*.6)"><input type="checkbox" id="rbCap"><span><b style="color:var(--bad)">Trần 50</b> nếu dùng test để train hoặc chọn cấu hình, có số liệu vừa thiếu log vừa không tái tạo được, hoặc khai dataset tải sẵn là tự làm.</span></label>
     </div>
     <div class="col">
       <div class="card"><span class="lbl">Tổng</span><div class="total"><span class="big" id="rbTot">0</span><span class="muted">/ 100 + <span id="rbBonus">0</span> bonus</span></div><div class="bar"><i id="rbBar"></i><span class="cap" title="trần 50"></span></div></div>
@@ -888,18 +920,18 @@ model = AutoModelForImageClassification.from_pretrained(
     #submit .ring{width:calc(var(--u)*7);height:calc(var(--u)*7)}
   </style>
   <div class="head"><div><div class="kick"><b>8</b>Nộp</div><h2>Trước khi dán link vào LMS.</h2>
-    <p class="lede">Các ô bạn tick được lưu trên máy bạn. Cuối cùng chạy <code>python verify.py</code>: nó chỉ kiểm tra sơ bộ REPORT, con số và demo, không quan tâm bạn dùng công nghệ gì. Qua verify không có nghĩa số đo đúng: người chấm vẫn xem log và cách chia.</p></div></div>
+    <p class="lede">Chạy <code>python verify.py</code>, kiểm tra app và các link rồi <a href="../SUBMISSION.md#2-commit-và-push-lên-fork">commit và push lên fork</a>. Nộp link repo GitHub public vào mục Day 18 của Track 4 trên LMS trước 23:59 ngày làm lab, giờ Việt Nam.</p></div></div>
   <div class="body c21">
     <div class="col"><div class="cl" id="sbList"></div></div>
     <div class="col">
       <div class="card done"><svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--tint2)" stroke-width="9"/><circle id="sbRing" cx="40" cy="40" r="32" fill="none" stroke="var(--s8)" stroke-width="9" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)" style="transition:stroke-dashoffset .3s"/><text x="40" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)" id="sbPct">0%</text></svg><div><b id="sbMsg" style="font-size:calc(var(--u)*1.25)">Bắt đầu tick</b><p class="small muted" style="margin:.2em 0 0">Repo public, giữ public đến khi có điểm.</p></div></div>
 <pre class="term"><span class="d">$</span> python verify.py
-<span class="g">ĐỦ ĐỂ NỘP</span> · 0 lỗi, 2 file demo, 0 link
+<span class="g">ĐẠT KIỂM TRA ĐỊNH DẠNG</span> · 0 lỗi, 2 file demo, 0 link
 <span class="d"># hoặc</span>
-<span class="r">FAIL</span>  mục “Đo trung thực” chưa có con số nào
-<span class="r">FAIL</span>  không thấy demo: thêm ảnh/GIF/video vào docs/
-<span class="y">INFO</span>  mục 4 nên có ảnh ví dụ model sai</pre>
-      <div class="callout"><b class="k">File lớn</b>GitHub cảnh báo file &gt; 50 MB và chặn file &gt; 100 MB; lab này yêu cầu mỗi file &lt; 50 MB. Dataset, video, weights lớn: Google Drive, Hugging Face Hub, hoặc GitHub Release; dán link vào REPORT.</div>
+<span class="r">FAIL</span>  mục “Đo trung thực” cần metric và giá trị trên test
+<span class="r">FAIL</span>  không thấy demo: dùng docs/demo.&lt;đuôi file&gt;, docs/demo/ hoặc khai báo Demo: ở mục App
+<span class="y">INFO</span>  mục 4 nên kèm ảnh nếu có lỗi trên test</pre>
+      <div class="callout"><b class="k">Sau khi push</b>Mở repo trên GitHub và kiểm bản báo cáo, demo, log đã xuất hiện. File trên 50 MB lưu ngoài repo và ghi link Coach mở được trong REPORT.</div>
     </div>
   </div>
 </section>
@@ -983,7 +1015,7 @@ applyTheme(store.get("theme",null));$("#theme").onclick=toggleTheme;
 $$("pre.term,pre.code").forEach(p=>{if(p.closest("#rcBody")||p.classList.contains("nocopy"))return;
   if(p.classList.contains("code"))p.style.position="relative";
   const b=h(`<button class="copy" type="button">copy</button>`);
-  b.onclick=()=>{const txt=p.innerText.replace(/^copy\n?/,"").split("\n").filter(l=>!/^\s*(FAIL|INFO|ĐỦ|CHƯA|#\s*hoặc)/.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim();
+  b.onclick=()=>{const txt=p.innerText.replace(/^copy\n?/,"").split("\n").filter(l=>!/^\s*(FAIL|INFO|ĐẠT|CHƯA|#\s*hoặc)/.test(l)).map(l=>l.replace(/^\$ /,"")).join("\n").trim();
     (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="đã copy";b.classList.add("done");setTimeout(()=>{b.textContent="copy";b.classList.remove("done")},1400)}).catch(()=>{b.textContent="chọn tay"})};
   p.prepend(b)});
 
@@ -993,10 +1025,10 @@ $$("pre.term,pre.code").forEach(p=>{if(p.closest("#rcBody")||p.classList.contain
 /* ================= brief ================= */
 const REQ=[
  {c:"s2",t:"Dataset của bạn",d:"Ảnh bạn tự chụp, quay, screenshot, vẽ, hoặc tuyển chọn; rồi tự gán nhãn. Được dựa trên dataset công khai nếu bạn thêm phần của mình và ghi rõ phần nào tự làm, phần nào tải về, nguồn, license.",g:"142 ảnh từ 6 buổi chụp ở 3 cổng, gán nhãn nháp bằng YOLO-World rồi sửa tay 45 phút; 30 ảnh test của cổng thứ 3 gán tay hoàn toàn. Data card có nguồn, số lượng, license, cách làm mờ biển số.",w:"Tải một dataset Kaggle, chia lại, ghi \"dataset của nhóm\". (Trần 50.)"},
- {c:"s4",t:"Model bạn tự train",d:"Train từ đầu hoặc fine-tune trên dataset của bạn, bằng framework nào cũng được. Chỉ chạy model pretrained không đủ.",g:"Fine-tune yolo26n 60 epoch, imgsz 640; chọn n vì app chạy webcam trên laptop. Log: results.csv và thư mục runs/.",w:"App gọi thẳng YOLO-World với prompt \"helmet\", không train gì."},
- {c:"s5",t:"Đo trung thực",d:"Đo trên dữ liệu model chưa thấy khi train và khi chọn cấu hình. Một con số, kèm ví dụ model sai và mức tin cậy của con số.",g:"Test: 30 ảnh, 71 vật, cổng chưa thấy. Recall khong_mu 0.74, precision 0.81 ở conf 0.4. Bỏ sót chủ yếu người ở xa (ảnh 4, 9). Chỉ 1 cổng → số này có thể lạc quan với cổng khác.",w:"\"mAP 0.95\" lấy từ val, và val là frame ngẫu nhiên của cùng các video train."},
+ {c:"s4",t:"Model bạn tự train",d:"Train từ đầu hoặc fine-tune trên dataset của bạn, bằng framework nào cũng được. Chỉ chạy model pretrained không đủ.",g:"Fine-tune yolo26n 60 epoch, imgsz 640. Chọn bản n để chạy webcam trên laptop. Lưu log ở <code>docs/train-log.csv</code> và weights ở <code>models/final.pt</code>.",w:"App gọi thẳng YOLO-World với prompt \"helmet\", không train gì."},
+ {c:"s5",t:"Đo trung thực",d:"Đo trên dữ liệu giữ riêng khi train và chọn cấu hình. Ghi metric, phân tích lỗi nếu có và nêu giới hạn của phép đo.",g:"Test: 64 ảnh ở cổng chưa thấy. Recall khong_mu 0.74, precision 0.81 ở conf 0.4. Bỏ sót người ở xa (ảnh 4, 9, 12). Chỉ đo ở một cổng nên kết quả có thể khác ở cổng khác.",w:"\"mAP 0.95\" lấy từ val, và val là frame ngẫu nhiên của cùng các video train."},
  {c:"s6",t:"App dùng model, có demo",d:"Web, mobile, bot, CLI, game, phần cứng. Làm nhiều hơn vẽ box: đếm, cảnh báo, đo, quyết định. Demo: GIF, video, ảnh, hoặc link.",g:"Gradio: tải video cổng → tracking, đếm mỗi xe một lần khi qua vạch → bảng số xe có người không đội mũ theo phút + cảnh báo khi > 5 xe/phút; GIF 30 giây trong docs/ có cả một ca sai.",w:"Notebook in ra ảnh có box. Không có demo."},
- {c:"s8",t:"REPORT.md",d:"Theo khung 8 mục có sẵn. Cuối report là lệnh để người khác chạy lại.",g:"Mỗi mục 3–8 câu, có số, có ảnh lỗi, có lệnh copy được; verify.py báo ĐỦ ĐỂ NỘP.",w:"Mục 4 viết \"model khá tốt\". Mục cách chạy trống."},
+ {c:"s8",t:"REPORT.md",d:"Giữ 8 tiêu đề. Mỗi mục bắt buộc có ít nhất 10 từ. Mục 6 có thể để trống.",g:"Có metric test, phân tích lỗi và lệnh để người khác chạy lại. Chạy verify.py trước khi nộp.",w:"Mục 4 viết \"model khá tốt\". Mục cách chạy trống."},
 ];
 (function(){const L=$("#reqList"),D=$("#reqDetail");
   REQ.forEach((r,i)=>{const b=h(`<button type="button"><i style="background:var(--${r.c})">${i+1}</i><span><b>${r.t}</b></span><span class="arr">→</span></button>`);
@@ -1224,7 +1256,7 @@ const DIV=["Sáng và tối","Gần và xa","Nhiều góc chụp","Nền khác n
 (function(){const Q=[
  ["So yolo26n 50 epoch với yolo26s 100 epoch, thấy s tốt hơn.",0,"Đổi hai thứ cùng lúc: không biết model to hay train lâu đã giúp. Đổi từng thứ một."],
  ["Thêm 120 ảnh ban đêm vào train; val và test giữ nguyên.",1,"Công bằng: chỉ một thay đổi, tập đo giữ nguyên. Đây là kiểu cải tiến đáng giá nhất."],
- ["Thử 5 cấu hình, chọn cái có test mAP cao nhất, báo số test đó.",0,"Chọn bằng test là đã dùng test như val: con số lạc quan. Chọn bằng val, rồi đo test một lần."],
+ ["Thử 5 cấu hình, chọn cái có test mAP cao nhất, báo số test đó.",0,"Dùng val để chọn cấu hình. Chốt lựa chọn trước khi đo test."],
  ["Thêm ảnh ban đêm vào cả train lẫn test, test mAP tăng.",0,"Tập đo đã đổi, hai con số không so được với nhau. Giữ một tập test cố định từ đầu."]];
   const box=$("#expQuiz");box.appendChild(h(`<span class="lbl">So sánh này công bằng không?</span>`));
   Q.forEach(([q,a,fb])=>{const d=h(`<div class="qa"><div>${q}</div><div class="opts"><button class="btn ghost" type="button">Công bằng</button><button class="btn ghost" type="button">Không</button></div><div class="fb"></div></div>`);
@@ -1276,7 +1308,7 @@ const DIV=["Sáng và tối","Gần và xa","Nhiều góc chụp","Nền khác n
 (function(){const C=[
  ["mAP50 0.97 trên test.","Test là 15% frame lấy ngẫu nhiên từ 3 video quay ở cổng trường.","bad","Đáng ngờ","Frame liền nhau nằm ở cả train và test: model gần như chỉ cần nhớ. Chia lại theo video rồi đo lại; số thường sẽ thấp hơn nhiều."],
  ["Test 0.58, thấp hơn val 0.66.","Test là cổng thứ ba, chụp một ngày khác; val cùng cổng với train.","ok","Tin được","Test ở cổng mới, ngày mới khó hơn val là hợp lý: nó giống điều app gặp ngoài đời. Viết đúng như vậy, kèm ảnh sai làm bằng chứng."],
- ["Chọn epoch 37 vì test mAP cao nhất ở đó.","Rồi báo test mAP của epoch 37.","bad","Đáng ngờ","Test đã được dùng để chọn: nó thành val. Chọn epoch bằng val (best.pt), đo test một lần."],
+ ["Chọn epoch 37 vì test mAP cao nhất ở đó.","Rồi báo test mAP của epoch 37.","bad","Đáng ngờ","Chọn epoch bằng val. Đo test sau khi đã chốt checkpoint và ngưỡng."],
  ["Accuracy 95%.","95% ảnh trong test là \"không có lỗi\".","warn","Chưa nói gì","Model đoán \"không có lỗi\" cho mọi ảnh cũng được 95%. Báo recall của lớp hiếm."],
  ["Recall 0.71 trên 40 ảnh test (85 vật).","Sai chủ yếu ở vật nhỏ, xem ảnh 3–5 trong docs/.","ok","Tin được","Có kích thước tập, có ví dụ lỗi, có nhóm lỗi. Thêm: test đến từ nguồn nào."],
  ["Model mới tốt hơn hẳn model cũ.","Không có bảng, không có log.","warn","Chưa đủ","Không có số đo và log thì không ai kiểm tra lại được. Mỗi lần chạy một dòng (thay đổi gì → số val), kèm file log tool ghi ra, là đủ."]];
@@ -1285,63 +1317,81 @@ const DIV=["Sáng và tối","Gần và xa","Nhiều góc chụp","Nền khác n
 
 /* ================= app forms ================= */
 (function(){const F=[
- ["Gradio","web local + link share (<code>share=True</code>)","",`<span class="k">import</span> gradio <span class="k">as</span> gr
+ ["Gradio","Web local","",`<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">import</span> gradio <span class="k">as</span> gr
 <span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 model = YOLO(<span class="s">"models/final.pt"</span>)
+app_conf = float(Path(<span class="s">"models/conf.txt"</span>).read_text(encoding=<span class="s">"utf-8-sig"</span>))
 
 <span class="k">def</span> <span class="n">run</span>(img):
-    r = model(img, conf=<span class="n">0.4</span>)[<span class="n">0</span>]
+    <span class="k">if</span> img <span class="k">is None</span>:
+        <span class="k">return None</span>, <span class="s">"Hãy chọn ảnh."</span>
+    r = model(img, conf=app_conf)[<span class="n">0</span>]
     n = sum(r.names[int(c)] == <span class="s">"khong_mu"</span> <span class="k">for</span> c <span class="k">in</span> r.boxes.cls)
     msg = <span class="s">f"{n} người không đội mũ"</span> + (<span class="s">" · CẢNH BÁO"</span> <span class="k">if</span> n &gt;= <span class="n">3</span> <span class="k">else</span> <span class="s">""</span>)
     <span class="k">return</span> r.plot()[..., ::-<span class="n">1</span>], msg
 
-gr.Interface(run, gr.Image(), [gr.Image(), gr.Textbox()]).launch()`,"Nhanh nhất từ Python. gr.Video, gr.Image(sources='webcam') cho video và webcam."],
- ["Streamlit","web, deploy Streamlit Cloud","",`<span class="k">import</span> streamlit <span class="k">as</span> st
+gr.Interface(run, gr.Image(type=<span class="s">"pil"</span>), [gr.Image(), gr.Textbox()]).launch()`,"Cài bằng python -m pip install gradio. Lưu vào app.py và chạy python app.py. Đổi khong_mu theo nhãn của bạn."],
+ ["Streamlit","Web, có thể deploy lên Streamlit Cloud","",`<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">import</span> streamlit <span class="k">as</span> st
 <span class="k">from</span> PIL <span class="k">import</span> Image
 <span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 
 model = st.cache_resource(<span class="k">lambda</span>: YOLO(<span class="s">"models/final.pt"</span>))()
+app_conf = float(Path(<span class="s">"models/conf.txt"</span>).read_text(encoding=<span class="s">"utf-8-sig"</span>))
 f = st.file_uploader(<span class="s">"Ảnh khay cơm"</span>)
 <span class="k">if</span> f:
-    r = model(Image.open(f))[<span class="n">0</span>]
+    r = model(Image.open(f).convert(<span class="s">"RGB"</span>), conf=app_conf)[<span class="n">0</span>]
     gia = {<span class="s">"com"</span>: <span class="n">10000</span>, <span class="s">"thit"</span>: <span class="n">15000</span>, <span class="s">"rau"</span>: <span class="n">5000</span>}
     tong = sum(gia.get(r.names[int(c)], <span class="n">0</span>) <span class="k">for</span> c <span class="k">in</span> r.boxes.cls)
-    st.image(r.plot()[..., ::-<span class="n">1</span>]); st.metric(<span class="s">"Tổng tiền"</span>, <span class="s">f"{tong:,} đ"</span>)`,"Hợp cho dashboard, bảng, biểu đồ. Deploy miễn phí lên Streamlit Community Cloud."],
- ["FastAPI + trang web","API cho mobile / web","",`<span class="k">from</span> fastapi <span class="k">import</span> FastAPI, UploadFile
+    st.image(r.plot()[..., ::-<span class="n">1</span>])
+    st.metric(<span class="s">"Tổng tiền"</span>, <span class="s">f"{tong:,} đ"</span>)`,"Cài bằng python -m pip install streamlit. Lưu vào app.py và chạy python -m streamlit run app.py."],
+ ["FastAPI + trang web","API cho mobile và web","",`<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> fastapi <span class="k">import</span> FastAPI, UploadFile
 <span class="k">from</span> PIL <span class="k">import</span> Image
 <span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 app, model = FastAPI(), YOLO(<span class="s">"models/final.pt"</span>)
+app_conf = float(Path(<span class="s">"models/conf.txt"</span>).read_text(encoding=<span class="s">"utf-8-sig"</span>))
 
 <span class="n">@app.post</span>(<span class="s">"/predict"</span>)
 <span class="k">async def</span> <span class="n">predict</span>(f: UploadFile):
-    r = model(Image.open(f.file))[<span class="n">0</span>]
+    r = model(Image.open(f.file).convert(<span class="s">"RGB"</span>), conf=app_conf)[<span class="n">0</span>]
     <span class="k">return</span> [{<span class="s">"cls"</span>: r.names[int(b.cls)], <span class="s">"conf"</span>: float(b.conf),
-             <span class="s">"xyxy"</span>: b.xyxy[<span class="n">0</span>].tolist()} <span class="k">for</span> b <span class="k">in</span> r.boxes]
-<span class="c"># uvicorn main:app --reload ; trang HTML gọi fetch("/predict")</span>`,"Khi app là trang web riêng, app điện thoại, hoặc một dịch vụ khác gọi vào."],
- ["Bot chat","Telegram / Zalo / Discord","",`<span class="c"># python-telegram-bot ≥ 21</span>
+             <span class="s">"xyxy"</span>: b.xyxy[<span class="n">0</span>].tolist()} <span class="k">for</span> b <span class="k">in</span> r.boxes]`,"Cài bằng python -m pip install fastapi uvicorn python-multipart. Lưu vào main.py, chạy python -m uvicorn main:app rồi mở http://127.0.0.1:8000/docs để gửi ảnh tới POST /predict."],
+ ["Bot chat","Ví dụ Telegram","",`<span class="k">import</span> os
+<span class="k">from</span> pathlib <span class="k">import</span> Path
 <span class="k">from</span> telegram.ext <span class="k">import</span> ApplicationBuilder, MessageHandler, filters
 <span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 model = YOLO(<span class="s">"models/final.pt"</span>)
+app_conf = float(Path(<span class="s">"models/conf.txt"</span>).read_text(encoding=<span class="s">"utf-8-sig"</span>))
 
 <span class="k">async def</span> <span class="n">on_photo</span>(update, ctx):
     f = <span class="k">await</span> update.message.photo[-<span class="n">1</span>].get_file(); <span class="k">await</span> f.download_to_drive(<span class="s">"in.jpg"</span>)
-    r = model(<span class="s">"in.jpg"</span>)[<span class="n">0</span>]
+    r = model(<span class="s">"in.jpg"</span>, conf=app_conf)[<span class="n">0</span>]
     <span class="k">await</span> update.message.reply_text(<span class="s">f"Thấy {len(r.boxes)} quả chín"</span>)
 
-app = ApplicationBuilder().token(TOKEN).build()   <span class="c"># TOKEN trong biến môi trường, không commit</span>
-app.add_handler(MessageHandler(filters.PHOTO, on_photo)); app.run_polling()`,"Người dùng chỉ cần gửi ảnh. Token để trong biến môi trường, không đưa lên repo."],
- ["Webcam / Raspberry Pi","chạy tại chỗ, thời gian thực","",`<span class="k">import</span> cv2
+app = ApplicationBuilder().token(os.environ[<span class="s">"TELEGRAM_BOT_TOKEN"</span>]).build()
+app.add_handler(MessageHandler(filters.PHOTO, on_photo))
+app.run_polling()`,"Cài bằng python -m pip install python-telegram-bot và đặt token trong biến môi trường TELEGRAM_BOT_TOKEN."],
+ ["Webcam / Raspberry Pi","chạy tại chỗ, thời gian thực","",`<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">import</span> cv2
 <span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 model = YOLO(<span class="s">"models/final.pt"</span>)            <span class="c"># Pi: export NCNN / ONNX cho nhanh hơn</span>
+app_conf = float(Path(<span class="s">"models/conf.txt"</span>).read_text(encoding=<span class="s">"utf-8-sig"</span>))
 cap = cv2.VideoCapture(<span class="n">0</span>)
 <span class="k">while</span> <span class="k">True</span>:
     ok, frame = cap.read()
     <span class="k">if not</span> ok: <span class="k">break</span>
-    r = model(frame, imgsz=<span class="n">320</span>, verbose=<span class="k">False</span>)[<span class="n">0</span>]
+    r = model(frame, conf=app_conf, verbose=<span class="k">False</span>)[<span class="n">0</span>]
     seen = len(r.boxes) &gt; <span class="n">0</span>
-    alert = update(seen)                       <span class="c"># luật chống nhấp nháy, slide sau</span>
-    cv2.imshow(<span class="s">"app"</span>, r.plot())
-    <span class="k">if</span> cv2.waitKey(<span class="n">1</span>) == ord(<span class="s">"q"</span>): <span class="k">break</span>`,"Đo latency trên đúng máy sẽ chạy. Thời gian thực cần model nhỏ và imgsz nhỏ."],
+    alert = update(seen)       <span class="c"># chép cả khối ở trang Chống nhấp nháy</span>
+    view = r.plot()
+    <span class="k">if</span> alert:
+        cv2.putText(view, <span class="s">"CANH BAO"</span>, (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
+    cv2.imshow(<span class="s">"app"</span>, view)
+    <span class="k">if</span> cv2.waitKey(<span class="n">1</span>) == ord(<span class="s">"q"</span>): <span class="k">break</span>
+cap.release()
+cv2.destroyAllWindows()`,"Chép khối Chống nhấp nháy lên trước vòng lặp. Bấm q để thoát. Đo latency trên máy sẽ chạy app."],
  ["Trang web trong trình duyệt","ONNX / TF.js, không cần server","",`<span class="c"># 1. export trong Python</span>
 YOLO(<span class="s">"models/final.pt"</span>).export(format=<span class="s">"onnx"</span>, imgsz=<span class="n">320</span>)
 <span class="c"># 2. trong trang HTML (onnxruntime-web)</span>
@@ -1373,25 +1423,25 @@ YOLO(<span class="s">"models/final.pt"</span>).export(format=<span class="s">"on
 /* ================= accordions ================= */
 function acc(id,items){$("#"+id).innerHTML=items.map(([q,a])=>`<details open><summary>${q}</summary><div>${a}</div></details>`).join("")}
 acc("trAcc",[
- ["Train xong nhưng không vẽ được box nào","Thường là train quá ít epoch (3 epoch đầu là warm-up mặc định), ngưỡng conf quá cao, hoặc nhãn bị bỏ qua vì sai định dạng (xem warning lúc train). Xem log đầu tiên của Ultralytics: dòng <code>train: … N images, M backgrounds</code>. Nếu backgrounds gần bằng số ảnh, nhãn không được đọc."],
+ ["Train xong nhưng không vẽ được box nào","Kiểm số epoch, ngưỡng confidence và cảnh báo định dạng nhãn. Nếu log <code>train: … N images, M backgrounds</code> có nhiều ảnh nền hơn dự kiến, mở vài ảnh có vật thể và kiểm nhãn đã được đọc."],
  ["<code>non-normalized or out of bounds coordinates</code>","Toạ độ YOLO phải chia cho chiều rộng, chiều cao ảnh, trong khoảng [0, 1]. Viết vài dòng kiểm: với detection, mọi số trong file nhãn (trừ class) nằm trong [0, 1] (với pose, cột visibility có thể là 2)."],
- ["Colab: <code>CUDA out of memory</code>","Giảm <code>batch=8</code> (thay 16) hoặc <code>imgsz=512</code> (thay 640). Restart runtime để giải phóng bộ nhớ."],
+ ["Colab: <code>CUDA out of memory</code>","Thử giảm <code>batch</code> từ 8 xuống 4 hoặc giảm <code>imgsz</code> từ 640 xuống 512. Khởi động lại runtime để giải phóng bộ nhớ."],
  ["Colab: mất file sau khi tắt máy","Ổ của Colab xoá khi runtime kết thúc. Mount Google Drive, hoặc push lên GitHub sau mỗi bước quan trọng."],
- ["Không có GPU","Colab: Runtime → Change runtime type → T4 GPU. Kaggle: Settings → Accelerator. CPU vẫn train được với model nhỏ, imgsz 320 và ít ảnh, chỉ chậm hơn nhiều."],
+ ["Không có GPU","Dùng cấu hình CPU ở tab Ultralytics để chạy thử với 10 epoch, imgsz 192. Nếu làm trên Colab, có thể chọn GPU ở Runtime → Change runtime type."],
  ["Chữ tiếng Việt trên ảnh thành dấu ?","<code>cv2.putText</code> không vẽ được dấu. Vẽ bằng PIL với một font Unicode (ImageFont.truetype), hoặc hiện chữ trong giao diện thay vì vẽ lên ảnh."],
  ["mAP test cao bất thường (&gt; 0.95)","Kiểm tra rò rỉ: frame cùng video ở hai phía, ảnh trùng (chụp liên tiếp). Liệt kê nguồn của mỗi split và kiểm tra không có nguồn nào nằm hai phía."],
  ["Val thấp hơn test","Có thể val vẫn là nhãn nháp chưa sửa: nhãn sai làm điểm thấp. Hoặc test dễ hơn, hoặc quá ít ảnh. Kiểm rồi ghi lý do có bằng chứng vào REPORT."],
  ["Gradio <code>share=True</code> không ra link","Mạng chặn; thử lại sau, hoặc chạy local và quay màn hình. Link share hết hạn sau 1 tuần và chỉ sống khi máy bạn còn chạy app: không dùng làm link nộp."],
  ["Ảnh dọc bị nhãn lệch","Ảnh điện thoại có cờ xoay EXIF. Xoay hẳn ảnh trước khi gán nhãn (ví dụ <code>PIL.ImageOps.exif_transpose</code>), rồi vẽ nhãn lên ảnh để kiểm."],
  ["Auto-label bỏ sót nhiều","Đổi prompt cụ thể hơn (\"yellow hard hat\" thay vì \"helmet\"), hạ ngưỡng conf, thêm prompt đồng nghĩa. Vẫn phải soát tay."],
- ["Repo quá nặng, push lỗi","Không commit dataset, video, thư mục output train. Weights &gt; 50 MB: GitHub Release hoặc Hugging Face Hub, dán link."]]);
+ ["Repo quá nặng, push lỗi","Video demo tối đa 50 MB mỗi tệp có thể đặt trong docs/demo/. Để tệp lớn ngoài Git và ghi link trong REPORT. Chép log và trọng số đã chọn ra khỏi runs/ trước khi push."]]);
 acc("faqAcc",[
  ["Có code mẫu không?","Không có code bắt buộc. Trang \"Công thức theo công cụ\" có điểm bắt đầu cho vài công cụ; mọi công cụ, mọi bài toán đều được."],
  ["Dùng dataset có sẵn được không?","Được làm nền, nếu bạn thêm phần tự thu thập, tự gán nhãn, và ghi rõ nguồn, license, phần nào của bạn. Dùng nguyên vẹn rồi khai tự làm: trần 50."],
  ["Bao nhiêu ảnh là đủ?","Không có con số tối thiểu. Ví dụ 60–200 ảnh từ ≥ 3 nguồn là một khởi đầu hợp lý cho fine-tune. Quan trọng hơn: test ≥ 20–30 ảnh từ nguồn riêng."],
  ["Được dùng ChatGPT, Claude, Copilot không?","Được dùng để code. Bạn phải giải thích được mọi phần trong repo của mình."],
  ["Kết quả của em rất thấp, có bị trừ điểm?","Không vì số thấp. Đo đúng, chỉ ra vì sao thấp, đề xuất bước tiếp: vẫn được điểm cao ở mục đo trung thực."],
- ["Làm nhóm hay cá nhân?","Theo thông báo của giảng viên. Làm nhóm thì REPORT ghi ai làm phần nào."],
+ ["Làm nhóm hay cá nhân?","Bạn có thể chọn cá nhân hoặc nhóm. Nếu làm nhóm, điền TEAM.md và mỗi thành viên tự nộp cùng link repo trên LMS."],
  ["Chụp người có được không?","Chỉ khi họ đồng ý. Không đưa lên repo khuôn mặt, biển số nhận diện được của người lạ: làm mờ, hoặc chọn chủ đề khác."],
  ["Model nặng quá không push được?","Để trên GitHub Release, Hugging Face Hub hoặc Drive, dán link trong REPORT mục Cách chạy."]]);
 
@@ -1399,12 +1449,12 @@ acc("faqAcc",[
 (function(){const R=[
  ["1","Ý tưởng","App làm gì, cho ai, con số nào cho biết nó dùng được.","App đếm xe máy có người không đội mũ ở cổng trường, cho bảo vệ ca chiều. Dùng được khi recall của <code>khong_mu</code> ≥ 0.8 trên video cổng chưa thấy; báo nhầm chấp nhận được vì bảo vệ xác nhận lại.","\"App nhận diện mũ bảo hiểm bằng AI.\" (Cho ai? Đo bằng gì?)"],
  ["2","Dữ liệu","Data card: nguồn, số lượng, cách gán, cách soát, cách chia, riêng tư.","6 video (3 cổng × 2 ngày), cắt 1 frame/giây → 412 ảnh; chia theo video: train 4, val 1, test 1 (cổng 3, ngày 2). Nhãn nháp YOLO-World, sửa tay 50 phút; test gán tay. Biển số làm mờ trước khi đưa lên repo.","\"Dataset gồm 400 ảnh mũ bảo hiểm.\""],
- ["3","Model và train","Model, cấu hình chính, vì sao chọn, log ở đâu.","yolo26n fine-tune 60 epoch, imgsz 640, batch 16, T4 7 phút. Chọn n vì app chạy webcam laptop (38 ms/ảnh CPU). Log: <code>results.csv</code>, <code>runs/base/</code>.","\"Dùng YOLO train 100 epoch.\""],
- ["4","Đo trung thực","Số trên dữ liệu chưa thấy, ví dụ lỗi, mức tin cậy.","Test: 64 ảnh, 151 vật, cổng 3 ngày 2. Ở conf 0.4: recall khong_mu 0.74, precision 0.81. Bỏ sót chủ yếu người xa (ảnh 4, 9) và người đội mũ lưỡi trai bị nhận là mu (ảnh 12). Chỉ một cổng làm test: con số có thể khác ở cổng khác.","\"Model đạt mAP 0.93.\" (Trên tập nào? Sai ở đâu?)"],
+ ["3","Model và train","Model, cấu hình chính, vì sao chọn, log ở đâu.","Fine-tune yolo26n 60 epoch, imgsz 640, batch 16. Mất 7 phút trên T4. Chọn bản n vì app chạy webcam trên laptop (38 ms/ảnh CPU). Lưu log ở <code>docs/train-log.csv</code>.","\"Dùng YOLO train 100 epoch.\""],
+ ["4","Đo trung thực","Ghi metric và giới hạn của phép đo. Kèm ảnh và giải thích cho ít nhất ba lỗi thật nếu có đủ. Nếu ít hơn ba, ghi số lỗi và phân tích tất cả.","<code>Kết quả test: Recall khong_mu = 0.74</code><br>64 ảnh, 151 vật, cổng 3 ngày 2, ngưỡng 0.4. Log ở <code>docs/test-metrics.txt</code>. Bỏ sót người ở xa (ảnh 4, 9, 12). Chỉ kiểm một cổng nên kết quả có thể khác ở cổng khác.","\"Model đạt mAP 0.93.\" (Trên tập nào? Sai ở đâu?)"],
  ["5","App","Làm gì với kết quả model, demo ở đâu.","Gradio: tải video → bảng số xe không mũ theo phút, cảnh báo khi &gt; 5/phút; cảnh báo chỉ bật sau 5 frame liền. Demo: <code>docs/demo.gif</code> (32 giây, có một ca sai).","\"App hiển thị bounding box.\""],
- ["6","Thử nghiệm thêm (tuỳ chọn)","Đổi một thứ, cùng tập đo, kết quả.","Thêm 120 ảnh chiều tối vào train: val mAP50 0.61 → 0.66; test chỉ đo cho model cuối. yolo26s +0.02 val nhưng chậm 2.5×, không chọn.","\"Thử nhiều model, model s tốt nhất.\""],
+ ["6","Thử nghiệm thêm (tuỳ chọn)","So các thay đổi trên cùng tập val. Nếu báo baseline zero-shot, chốt trước khi đo trên cùng test.","Thêm 120 ảnh chiều tối vào train. Val mAP50 tăng từ 0.61 lên 0.66. Giữ yolo26n vì yolo26s cao hơn 0.02 trên val và chạy chậm gấp 2.5 lần.","\"Thử nhiều model, model s tốt nhất.\""],
  ["7","Hạn chế và bước tiếp","Model hỏng ở đâu, một tuần nữa làm gì.","Chưa có ảnh mưa và ban đêm; người ở xa &lt; 20 px gần như bị bỏ sót. Một tuần nữa: quay thêm 2 buổi tối, thử imgsz 960.","\"Cần thêm dữ liệu.\""],
- ["8","Cách chạy lại","Lệnh copy được, weights ở đâu.","<code>pip install -r requirements.txt</code> → tải <code>final.pt</code> từ link Release vào <code>models/</code> → <code>python app.py</code> (app đọc <code>models/final.pt</code>).","Trống, hoặc \"chạy file notebook\"."]];
+ ["8","Cách chạy lại","Ghi lệnh cài, train, đo và chạy app. Chỉ rõ vị trí dữ liệu, weights và cấu hình.","Chạy từ gốc repo. Cài bằng <code>python -m pip install -r requirements.txt</code>. Tải <code>final.pt</code> vào <code>models/</code>. Chạy <code>python app.py</code> để mở app với ngưỡng trong <code>models/conf.txt</code>.","Trống, hoặc \"chạy file notebook\"."]];
   const L=$("#rpSecs"),E=$("#rpEx");R.forEach((r,i)=>{const b=h(`<button type="button"><i>${r[0]}</i><span>${r[1]}</span></button>`);b.onclick=()=>{$$("button",L).forEach(x=>x.classList.toggle("on",x===b));E.innerHTML=`<div class="card"><span class="lbl">Mục ${r[0]} · ${r[1]}</span>${r[2]}</div><div class="good"><b class="k">Tốt</b>${r[3]}</div><div class="weak"><b class="k">Chưa đạt</b>${r[4]}</div>`};L.appendChild(b);if(!i)b.click()})})();
 
 /* ================= rubric self-score ================= */
@@ -1412,7 +1462,7 @@ acc("faqAcc",[
  ["Ý tưởng",10,["Không rõ","Có ý tưởng chung","Có người dùng cụ thể","Người dùng + con số \"dùng được\""],[0,4,7,10]],
  ["Dữ liệu",20,["Tải sẵn","Tự chụp, nhãn chưa soát","Tự làm, có data card","Data card đủ + chia theo nguồn + soát nhãn"],[0,8,14,20]],
  ["Model và train",15,["Không train","Train, không log","Train có log","Có log + lựa chọn có lý do"],[0,6,11,15]],
- ["Đo trung thực",25,["Không có số","Số trên val/train","Số trên test riêng","Test riêng + ảnh lỗi + mức tin cậy"],[0,8,16,25]],
+ ["Đo trung thực",25,["Không có số","Số trên val/train","Số trên test riêng","Test riêng + phân tích lỗi + giới hạn"],[0,8,16,25]],
  ["App",20,["Không có","Chỉ vẽ box","Có luật (đếm, cảnh báo…)","Có luật + chạy theo hướng dẫn + demo"],[0,7,14,20]],
  ["Report, chạy lại",10,["Thiếu mục","Đủ mục, sơ sài","Đủ mục, có số","Người khác chạy lại được"],[0,4,7,10]],
  ["Bonus sáng tạo",10,["—","Một điểm lạ","Ghép bài / deploy thật","Dữ liệu khó + so sánh công bằng"],[0,3,6,10]]];
@@ -1426,7 +1476,7 @@ acc("faqAcc",[
 })();
 
 /* ================= submit checklist ================= */
-(function(){const C=["Dataset tự làm, có data card trong REPORT","Chia theo nguồn; test chưa từng dùng để train hay chọn cấu hình","Nhãn test gán tay hoặc sửa từng ảnh","Model train trên dataset của tôi, có log","Số đo trên test, kèm 2–4 ảnh lỗi trong docs/","App làm nhiều hơn vẽ box","Demo (GIF, video, ảnh, link) trong docs/ hoặc mục App","REPORT đủ 8 mục, mục 1 có con số \"dùng được\"","Lệnh chạy lại copy được; weights có link nếu lớn","Không có khuôn mặt, biển số người lạ chưa làm mờ","Không commit file > 50 MB, không commit token, .env","python verify.py báo ĐỦ ĐỂ NỘP","Repo public; URL dán vào LMS"];
+(function(){const C=["Dataset có data card trong REPORT","Chia theo nguồn và giữ test riêng đến khi chốt mô hình","Nhãn test đã soát từng ảnh","Model train trên dataset của tôi, có log trong bài nộp","Mục 4 có metric, log test và phân tích lỗi theo mẫu REPORT","Đã chạy lại app và kiểm kết quả đếm, cảnh báo hoặc đo","Đã mở file demo hoặc kiểm quyền xem link demo ở mục App","REPORT ở gốc repo, đủ 8 tiêu đề và mỗi mục bắt buộc ít nhất 10 từ","Đã kiểm log và đường dẫn đến weights khi chạy lại","Đã làm mờ khuôn mặt, biển số có thể nhận diện","File nộp tối đa 50 MB mỗi file và đã kiểm secret","python verify.py báo ĐẠT KIỂM TRA ĐỊNH DẠNG","Đã commit, push, kiểm repo public và lưu mã trước khi gửi link LMS","Nếu làm nhóm, TEAM.md đã điền đủ và mỗi người đã nộp cùng link"];
   const st=new Set(store.get("submit",[])),L=$("#sbList");
   C.forEach((t,i)=>{const l=h(`<label class="check"><input type="checkbox"><span>${t}</span></label>`);const c=$("input",l);c.checked=st.has(i);c.onchange=()=>{c.checked?st.add(i):st.delete(i);store.set("submit",[...st]);upd()};L.appendChild(l)});
   function upd(){const p=st.size/C.length;$("#sbRing").setAttribute("stroke-dashoffset",201*(1-p));$("#sbPct").textContent=Math.round(p*100)+"%";$("#sbMsg").textContent=p===1?"Sẵn sàng nộp 🎉":p>.6?"Gần xong":"Bắt đầu tick"}upd()})();

@@ -7,7 +7,7 @@
     #app pre.code{font-size:calc(var(--u)*.95);flex:1;min-height:0}
   </style>
   <div class="head"><div><div class="kick"><b>6</b>App</div><h2>Model chỉ trả về box, mask, keypoint và số. App biến chúng thành một quyết định cho người dùng.</h2>
-    <p class="lede">Hầu hết app có ba lớp. Lớp giữa (luật) là nơi ý tưởng của bạn sống: đếm, so ngưỡng, đo khoảng cách, nhớ qua nhiều frame. Chọn một hình thức app để xem khung code.</p></div></div>
+    <p class="lede">Chọn một kiểu app để xem cách đếm, cảnh báo hoặc đo. Các mẫu chạy YOLO đọc ngưỡng từ <code>models/conf.txt</code>. <a href="#recipes" data-go="recipes">Chọn ngưỡng trên val</a> trước khi chạy.</p></div></div>
   <div class="body c12">
     <div class="col">
       <div class="arch"><svg class="fig" viewBox="0 0 520 300" role="img" aria-label="Ba lớp: model, luật, giao diện">
@@ -45,7 +45,10 @@
       <div class="ctl"><div class="range"><span>Bật sau N frame</span><input type="range" id="lgN" min="1" max="8" value="1"><output id="lgNO"></output></div>
         <div class="range"><span>Tắt sau M frame liền không thấy</span><input type="range" id="lgM" min="1" max="8" value="1"><output id="lgMO"></output></div></div>
       <div class="tl"><svg class="fig" id="lgSvg" viewBox="0 0 760 250" role="img" aria-label="Dòng thời gian: thực tế, model, cảnh báo"></svg></div>
-      <pre class="code" style="font-size:calc(var(--u)*.95)"><span class="k">def</span> <span class="n">update</span>(seen):            <span class="c"># gọi mỗi frame, seen = model có thấy không</span>
+      <pre class="code" style="font-size:calc(var(--u)*.95)">S = {"on_run": 0, "off_run": 0, "alert": False}
+N, M = 3, 5  <span class="c"># số frame cần để bật và tắt</span>
+
+<span class="k">def</span> <span class="n">update</span>(seen):
     S[<span class="s">"on_run"</span>]  = S[<span class="s">"on_run"</span>] + <span class="n">1</span> <span class="k">if</span> seen <span class="k">else</span> <span class="n">0</span>
     S[<span class="s">"off_run"</span>] = <span class="n">0</span> <span class="k">if</span> seen <span class="k">else</span> S[<span class="s">"off_run"</span>] + <span class="n">1</span>
     <span class="k">if</span> S[<span class="s">"on_run"</span>]  &gt;= N: S[<span class="s">"alert"</span>] = <span class="k">True</span>
@@ -81,7 +84,7 @@
     <div class="body c3">
       <div class="card"><h4>Quay màn hình</h4><p class="small">macOS: <kbd>⌘</kbd><kbd>⇧</kbd><kbd>5</kbd>. Windows: <kbd>Win</kbd><kbd>Alt</kbd><kbd>R</kbd> hoặc Snipping Tool. Linux: OBS, Kazam.</p></div>
       <div class="card"><h4>Sang GIF nhỏ</h4><pre class="code" style="font-size:calc(var(--u)*.85)">ffmpeg -i demo.mov -vf "fps=8,scale=720:-1" docs/demo.gif</pre><p class="small muted">Dưới 10 MB để GitHub hiển thị. Dài hơn: mp4 trong <code>docs/</code> hoặc link YouTube/Drive.</p></div>
-      <div class="card"><h4>Không quay được?</h4><p class="small">3–4 ảnh chụp màn hình có chú thích trong <code>docs/</code> cũng đạt. App deploy được (HF Spaces, Streamlit Cloud): dán link vào mục App.</p></div>
+      <div class="card"><h4>Không quay được?</h4><p class="small">3–4 ảnh chụp màn hình có chú thích trong <code>docs/demo/</code> cũng đạt. Với app đã deploy, ghi <code>Demo: https://…</code> ở mục App.</p></div>
     </div>
   </div>
 </section>

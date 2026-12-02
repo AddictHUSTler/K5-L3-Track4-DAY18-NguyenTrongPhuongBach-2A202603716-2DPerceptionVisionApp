@@ -37,10 +37,10 @@
     #rubric .bar .cap{position:absolute;left:45.45%;top:-3px;bottom:-3px;width:2px;background:var(--bad)}
   </style>
   <div class="head"><div><div class="kick"><b>8</b>Nộp</div><h2>Tự chấm trước khi nộp: mỗi tiêu chí, bạn đang ở mức nào?</h2>
-    <p class="lede">Rê chuột lên một mức để đọc mô tả. Đây là RUBRIC.md của lab, rút gọn. Người chấm dùng đúng bảng này.</p></div></div>
+    <p class="lede">Rê chuột lên một mức để đọc mô tả. Xem tiêu chí đầy đủ trong <a href="../RUBRIC.md">rubric của bài</a>.</p></div></div>
   <div class="body c21">
     <div class="col"><div class="rows" id="rbRows"></div>
-      <label class="check" style="margin-top:calc(var(--u)*.6)"><input type="checkbox" id="rbCap"><span><b style="color:var(--bad)">Cờ đỏ:</b> test lẫn vào train hoặc dùng để chọn cấu hình · số không có log · dataset tải sẵn khai là tự làm → <b>trần 50</b></span></label>
+      <label class="check" style="margin-top:calc(var(--u)*.6)"><input type="checkbox" id="rbCap"><span><b style="color:var(--bad)">Trần 50</b> nếu dùng test để train hoặc chọn cấu hình, có số liệu vừa thiếu log vừa không tái tạo được, hoặc khai dataset tải sẵn là tự làm.</span></label>
     </div>
     <div class="col">
       <div class="card"><span class="lbl">Tổng</span><div class="total"><span class="big" id="rbTot">0</span><span class="muted">/ 100 + <span id="rbBonus">0</span> bonus</span></div><div class="bar"><i id="rbBar"></i><span class="cap" title="trần 50"></span></div></div>
@@ -57,18 +57,18 @@
     #submit .ring{width:calc(var(--u)*7);height:calc(var(--u)*7)}
   </style>
   <div class="head"><div><div class="kick"><b>8</b>Nộp</div><h2>Trước khi dán link vào LMS.</h2>
-    <p class="lede">Các ô bạn tick được lưu trên máy bạn. Cuối cùng chạy <code>python verify.py</code>: nó chỉ kiểm tra sơ bộ REPORT, con số và demo, không quan tâm bạn dùng công nghệ gì. Qua verify không có nghĩa số đo đúng: người chấm vẫn xem log và cách chia.</p></div></div>
+    <p class="lede">Chạy <code>python verify.py</code>, kiểm tra app và các link rồi <a href="../SUBMISSION.md#2-commit-và-push-lên-fork">commit và push lên fork</a>. Nộp link repo GitHub public vào mục Day 18 của Track 4 trên LMS trước 23:59 ngày làm lab, giờ Việt Nam.</p></div></div>
   <div class="body c21">
     <div class="col"><div class="cl" id="sbList"></div></div>
     <div class="col">
       <div class="card done"><svg class="ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="var(--tint2)" stroke-width="9"/><circle id="sbRing" cx="40" cy="40" r="32" fill="none" stroke="var(--s8)" stroke-width="9" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)" style="transition:stroke-dashoffset .3s"/><text x="40" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="var(--ink)" id="sbPct">0%</text></svg><div><b id="sbMsg" style="font-size:calc(var(--u)*1.25)">Bắt đầu tick</b><p class="small muted" style="margin:.2em 0 0">Repo public, giữ public đến khi có điểm.</p></div></div>
 <pre class="term"><span class="d">$</span> python verify.py
-<span class="g">ĐỦ ĐỂ NỘP</span> · 0 lỗi, 2 file demo, 0 link
+<span class="g">ĐẠT KIỂM TRA ĐỊNH DẠNG</span> · 0 lỗi, 2 file demo, 0 link
 <span class="d"># hoặc</span>
-<span class="r">FAIL</span>  mục “Đo trung thực” chưa có con số nào
-<span class="r">FAIL</span>  không thấy demo: thêm ảnh/GIF/video vào docs/
-<span class="y">INFO</span>  mục 4 nên có ảnh ví dụ model sai</pre>
-      <div class="callout"><b class="k">File lớn</b>GitHub cảnh báo file &gt; 50 MB và chặn file &gt; 100 MB; lab này yêu cầu mỗi file &lt; 50 MB. Dataset, video, weights lớn: Google Drive, Hugging Face Hub, hoặc GitHub Release; dán link vào REPORT.</div>
+<span class="r">FAIL</span>  mục “Đo trung thực” cần metric và giá trị trên test
+<span class="r">FAIL</span>  không thấy demo: dùng docs/demo.&lt;đuôi file&gt;, docs/demo/ hoặc khai báo Demo: ở mục App
+<span class="y">INFO</span>  mục 4 nên kèm ảnh nếu có lỗi trên test</pre>
+      <div class="callout"><b class="k">Sau khi push</b>Mở repo trên GitHub và kiểm bản báo cáo, demo, log đã xuất hiện. File trên 50 MB lưu ngoài repo và ghi link Coach mở được trong REPORT.</div>
     </div>
   </div>
 </section>
