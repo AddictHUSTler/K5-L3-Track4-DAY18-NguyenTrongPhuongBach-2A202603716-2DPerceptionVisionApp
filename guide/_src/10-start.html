@@ -1,0 +1,196 @@
+
+<!-- ======================= BẮT ĐẦU ======================= -->
+<section class="board cover" id="start" data-sec="s0" data-group="Bắt đầu" data-title="Lab N18 trong một câu" style="--c:var(--s0);--ct:var(--s0t)">
+  <style>
+    .cover .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:calc(var(--u)*3);flex:1;min-height:0;align-items:center}
+    .cover h1{font:800 calc(var(--u)*4.2)/1.02 var(--f-display);letter-spacing:-.025em;margin:calc(var(--u)*.8) 0 calc(var(--u)*1.2)}
+    .cover h1 em{font-style:normal;color:var(--s6)}
+    .cover .one{font-size:calc(var(--u)*1.7);line-height:1.4;color:var(--ink2);margin:0 0 calc(var(--u)*1.6)}
+    .cover .one b{color:var(--ink)}
+    .cover .must{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.55) calc(var(--u)*.9);font-size:calc(var(--u)*1.25);align-items:center}
+    .cover .must i{font-style:normal;display:grid;place-items:center;width:calc(var(--u)*2.1);height:calc(var(--u)*2.1);border-radius:calc(var(--u)*.5);font:700 calc(var(--u)*1.05) var(--f-mono);color:var(--board)}
+    .journey{width:100%;height:auto;overflow:visible}
+    .journey .node{cursor:pointer}
+    .journey .node circle{transition:r .2s}
+    .journey .node:hover circle.ring{r:46}
+    .journey .flow{stroke-dasharray:10 9;animation:flow 1.6s linear infinite}
+    @keyframes flow{to{stroke-dashoffset:-38}}
+    .cover .free{margin-top:calc(var(--u)*1.4);display:flex;gap:calc(var(--u)*.5);flex-wrap:wrap;align-items:center;font-size:calc(var(--u)*1.05);color:var(--ink3)}
+  </style>
+  <div class="hero">
+    <div>
+      <div class="lbl" style="--c:var(--s0)">Lab N18 · Track 4 · 2D perception</div>
+      <h1>App thị giác<br><em>của riêng bạn</em></h1>
+      <p class="one"><b>Tự làm một dataset, train một model trên nó, rồi làm một app dùng model đó.</b> Chủ đề, bài toán, công cụ, hình thức app: bạn chọn.</p>
+      <div class="must">
+        <i style="background:var(--s2)">1</i><span><b>Dataset của bạn</b>: tự thu thập, gán nhãn</span>
+        <i style="background:var(--s4)">2</i><span><b>Model bạn tự train</b> hoặc fine-tune trên dataset đó</span>
+        <i style="background:var(--s5)">3</i><span><b>Đo trung thực</b> trên dữ liệu model chưa từng thấy</span>
+        <i style="background:var(--s6)">4</i><span><b>App dùng model</b>, có demo</span>
+        <i style="background:var(--s8)">5</i><span><b>REPORT.md</b> kể lại cả hành trình</span>
+      </div>
+      <div class="free"><span>Không bắt buộc công nghệ nào.</span><span class="pill" style="--c:var(--s7);--ct:var(--s7t)">mục Train có công thức cho vài công cụ</span></div>
+    </div>
+    <svg class="journey" viewBox="0 0 560 470" role="img" aria-label="Hành trình bảy chặng, bấm để mở">
+      <path class="flow" d="M70 70 C 220 40, 330 40, 480 80 S 470 200, 330 220 S 80 230, 90 330 S 260 440, 480 400" fill="none" stroke="var(--line)" stroke-width="5" stroke-linecap="round"/>
+      <g class="node" data-go="idea"><circle class="ring" cx="70" cy="70" r="40" fill="var(--s1t)"/><circle cx="70" cy="70" r="27" fill="var(--s1)"/><text x="70" y="78" text-anchor="middle" fill="#fff" font-size="22">💡</text><text x="70" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Ý tưởng</text></g>
+      <g class="node" data-go="collect"><circle class="ring" cx="300" cy="50" r="40" fill="var(--s2t)"/><circle cx="300" cy="50" r="27" fill="var(--s2)"/><text x="300" y="58" text-anchor="middle" fill="#fff" font-size="22">📷</text><text x="300" y="112" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Dữ liệu</text></g>
+      <g class="node" data-go="label"><circle class="ring" cx="480" cy="90" r="40" fill="var(--s3t)"/><circle cx="480" cy="90" r="27" fill="var(--s3)"/><text x="480" y="98" text-anchor="middle" fill="#fff" font-size="22">🏷️</text><text x="480" y="152" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Nhãn</text></g>
+      <g class="node" data-go="train"><circle class="ring" cx="320" cy="220" r="40" fill="var(--s4t)"/><circle cx="320" cy="220" r="27" fill="var(--s4)"/><text x="320" y="228" text-anchor="middle" fill="#fff" font-size="22">⚙️</text><text x="320" y="282" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Train</text></g>
+      <g class="node" data-go="measure"><circle class="ring" cx="110" cy="290" r="40" fill="var(--s5t)"/><circle cx="110" cy="290" r="27" fill="var(--s5)"/><text x="110" y="298" text-anchor="middle" fill="#fff" font-size="22">📏</text><text x="110" y="352" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Đo</text></g>
+      <g class="node" data-go="app"><circle class="ring" cx="290" cy="410" r="40" fill="var(--s6t)"/><circle cx="290" cy="410" r="27" fill="var(--s6)"/><text x="290" y="418" text-anchor="middle" fill="#fff" font-size="22">📱</text><text x="290" y="466" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">App</text></g>
+      <g class="node" data-go="report"><circle class="ring" cx="480" cy="400" r="40" fill="var(--s8t)"/><circle cx="480" cy="400" r="27" fill="var(--s8)"/><text x="480" y="408" text-anchor="middle" fill="#fff" font-size="22">📝</text><text x="480" y="462" text-anchor="middle" font-size="17" font-weight="700" fill="var(--ink)">Nộp</text></g>
+      <text x="420" y="250" font-size="13" fill="var(--ink3)">bấm một chặng để mở ↗</text>
+    </svg>
+  </div>
+  <div class="foot"><span>Mũi tên <kbd>→</kbd> để đi tiếp · <kbd>/</kbd> để tìm · <kbd>D</kbd> đổi sáng/tối</span><button class="next" data-go="brief">Bắt đầu →</button></div>
+</section>
+
+<section class="board" id="brief" data-sec="s0" data-group="Bắt đầu" data-title="Bắt buộc và tự do" style="--c:var(--s0);--ct:var(--s0t)">
+  <style>
+    #brief .req{display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
+    #brief .req button{all:unset;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:calc(var(--u)*1);align-items:center;padding:calc(var(--u)*.75) calc(var(--u)*1);border:1px solid var(--line);border-radius:calc(var(--u)*.7);background:var(--board);font-size:calc(var(--u)*1.2)}
+    #brief .req button i{font-style:normal;width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:calc(var(--u)*.45);display:grid;place-items:center;color:var(--board);font:700 calc(var(--u)*1) var(--f-mono)}
+    #brief .req button.on{border-color:var(--ink3);background:var(--tint)}
+    #brief .req button span.arr{color:var(--ink3);font-size:.9em}
+    #brief .detail{min-height:calc(var(--u)*16)}
+    #brief .good,#brief .weak{border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.7) calc(var(--u)*1);margin-top:calc(var(--u)*.6)}
+    #brief .good{background:var(--okt)}#brief .weak{background:var(--badt)}
+    #brief .good b,#brief .weak b{display:block;font:700 calc(var(--u)*.85)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.35em}
+    #brief .good b{color:var(--ok)}#brief .weak b{color:var(--bad)}
+    #brief .freegrid{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.55) calc(var(--u)*1);align-items:baseline;font-size:calc(var(--u)*1.1)}
+    #brief .freegrid dt{font-weight:700;color:var(--ink2)}#brief .freegrid dd{margin:0}
+  </style>
+  <div class="head"><div><div class="kick"><b>0</b>Đề bài</div><h2>Năm thứ bắt buộc. Mọi thứ khác là của bạn.</h2>
+    <p class="lede">Bấm từng mục để xem "làm tốt" và "chưa đạt" trông thế nào. Điểm nằm ở việc làm thật và đo trung thực, không ở độ chính xác cao.</p></div></div>
+  <div class="body c2">
+    <div class="col">
+      <span class="lbl">Bắt buộc</span>
+      <div class="req" id="reqList"></div>
+    </div>
+    <div class="col">
+      <div class="card detail" id="reqDetail"></div>
+      <div class="card tint">
+        <span class="lbl">Tự do</span>
+        <dl class="freegrid">
+          <dt>Bài toán</dt><dd>classification, detection, segmentation, keypoint, OCR, tracking, đếm… hoặc ghép</dd>
+          <dt>Công cụ</dt><dd>Ultralytics, torchvision, Hugging Face, timm, Keras, Label Studio, CVAT, Roboflow, tự viết…</dd>
+          <dt>App</dt><dd>web, mobile, bot chat, CLI, game, Raspberry Pi, extension…</dd>
+          <dt>Máy</dt><dd>Colab, Kaggle, laptop, máy lab</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= Ý TƯỞNG ======================= -->
+<section class="board" id="idea" data-sec="s1" data-group="Ý tưởng" data-title="Máy gợi ý ý tưởng" style="--c:var(--s1);--ct:var(--s1t)">
+  <style>
+    #idea .filters{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.7) calc(var(--u)*1);align-items:start}
+    #idea .filters>span{font:700 calc(var(--u)*.9)/2.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+    #idea .ideas{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.9);align-content:start;min-height:0}
+    #idea .ic{border:1px solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.9) calc(var(--u)*1.1);background:var(--board);display:flex;flex-direction:column;gap:.3em;animation:enter .3s ease}
+    #idea .ic h4{margin:0;font:700 calc(var(--u)*1.3)/1.2 var(--f-display)}
+    #idea .ic .meta{display:flex;gap:.4em;flex-wrap:wrap}
+    #idea .ic p{margin:0;font-size:calc(var(--u)*1.05);color:var(--ink2)}
+    #idea .ic p b{color:var(--ink)}
+    #idea .ic .use{margin-top:auto;align-self:flex-start;font-size:calc(var(--u)*.95)}
+    #idea .stars{color:var(--s1);letter-spacing:.1em}
+  </style>
+  <div class="head"><div><div class="kick"><b>1</b>Ý tưởng</div><h2>Chưa có ý tưởng? Chọn nơi và bài toán, máy gợi ý cho bạn.</h2>
+    <p class="lede">Ý tưởng tốt có ba thứ: <b>người dùng cụ thể</b>, <b>dữ liệu bạn chụp được trong hôm nay</b>, và <b>một con số</b> cho biết app dùng được.</p></div></div>
+  <div class="body c13">
+    <div class="col">
+      <div class="filters">
+        <span>Ở đâu</span><div class="chips" id="placeChips"></div>
+        <span>Bài toán</span><div class="chips" id="taskChips"></div>
+      </div>
+      <div style="display:flex;gap:calc(var(--u)*.6);align-items:center"><button class="btn" id="ideaDice">🎲 Gợi ý ngẫu nhiên</button><span class="muted small" id="ideaCount"></span></div>
+      <div class="callout"><b class="k">Độ khó</b><span class="stars">★</span> chụp và gán nhãn trong 1 giờ · <span class="stars">★★</span> cần nhiều nguồn hoặc nhãn kỹ · <span class="stars">★★★</span> dữ liệu khó tự làm, đáng bonus</div>
+      <div class="callout warn"><b class="k">Tránh</b>Chủ đề cần dữ liệu bạn không chụp được hôm nay (bệnh viện, ban đêm ở xa), hoặc cần chụp người lạ.</div>
+    </div>
+    <div class="ideas" id="ideaList"></div>
+  </div>
+</section>
+
+<section class="board" id="sentence" data-sec="s1" data-group="Ý tưởng" data-title="Một câu cho cả dự án" style="--c:var(--s1);--ct:var(--s1t)">
+  <style>
+    #sentence .builder{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.9) calc(var(--u)*1.2)}
+    #sentence .out{font:600 calc(var(--u)*1.9)/1.35 var(--f-display);letter-spacing:-.005em}
+    #sentence .out mark{background:var(--s1t);color:var(--s1);border-radius:.25em;padding:0 .2em}
+    #sentence .out mark.empty{background:transparent;color:var(--ink3);border-bottom:2px dashed var(--line);border-radius:0}
+    #sentence .score{display:flex;gap:calc(var(--u)*.6);flex-wrap:wrap}
+    #sentence .score span{font-size:calc(var(--u)*1.0);padding:.25em .7em;border-radius:999px;background:var(--tint);color:var(--ink3)}
+    #sentence .score span.ok{background:var(--okt);color:var(--ok);font-weight:600}
+  </style>
+  <div class="head"><div><div class="kick"><b>1</b>Ý tưởng</div><h2>Viết dự án thành một câu, có một con số làm thước đo.</h2>
+    <p class="lede">Câu này là mục 1 của REPORT, và là thứ bạn quay lại khi phải chọn: thêm dữ liệu gì, tối ưu metric nào.</p></div></div>
+  <div class="body" style="grid-template-rows:auto auto 1fr">
+    <div class="builder">
+      <label class="field">App làm gì<input type="text" id="sWhat" placeholder="đếm xe máy không đội mũ bảo hiểm"></label>
+      <label class="field">Cho ai, ở đâu<input type="text" id="sWho" placeholder="bảo vệ ở cổng trường"></label>
+      <label class="field">Con số đo được<input type="text" id="sMetric" placeholder="recall của khong_mu"></label>
+      <label class="field">Ngưỡng "dùng được"<input type="text" id="sBar" placeholder="≥ 0.8 trên ảnh test chụp ngày khác"></label>
+    </div>
+    <div class="card"><span class="lbl">Câu của bạn</span><div class="out" id="sOut"></div>
+      <div style="display:flex;gap:calc(var(--u)*.8);align-items:center;margin-top:calc(var(--u)*.9)"><button class="btn" id="sCopy">Copy vào REPORT</button><div class="score" id="sScore"></div></div></div>
+    <div class="body c3" style="gap:calc(var(--u)*1.1)">
+      <div class="card tint"><h4>Vì sao cần một con số?</h4><p class="small">Không có thước đo thì "model tốt hơn" chỉ là cảm giác. Con số cũng nói metric nào quan trọng: app cảnh báo an toàn cần <b>recall</b> cao (đừng bỏ sót); app tính tiền cần <b>precision</b> cao (đừng tính nhầm).</p></div>
+      <div class="card tint"><h4>Chọn metric theo cái giá của lỗi</h4><p class="small">Bỏ sót đắt hơn báo nhầm → recall. Báo nhầm đắt hơn → precision. Cả hai ngang nhau → F1 ở một ngưỡng; so hai detector → mAP. Segmentation → mask IoU. Keypoints → sai số vị trí hoặc OKS. Đếm → MAE: trung bình |đếm − thật| mỗi ảnh.</p></div>
+      <div class="card tint"><h4>Ngưỡng là của bạn</h4><p class="small">Không có ngưỡng đúng cho cả lớp. Một app nhắc ngồi thẳng lưng có thể chấp nhận recall 0.7; một app báo người ngã cần recall cao hơn nhiều. Viết lý do vào REPORT.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="task" data-sec="s1" data-group="Ý tưởng" data-title="Chọn kiểu đầu ra" style="--c:var(--s1);--ct:var(--s1t)">
+  <style>
+    #task .tabs{display:flex;gap:calc(var(--u)*.5);flex-wrap:wrap}
+    #task .scene{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden;aspect-ratio:4/3}
+    #task .layer{opacity:0;transition:opacity .35s}
+    #task .layer.on{opacity:1}
+    #task dl{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*.55) calc(var(--u)*1.1);margin:0;font-size:calc(var(--u)*1.12)}
+    #task dt{font:700 calc(var(--u)*.88)/1.7 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+    #task dd{margin:0}
+    #task .cost{letter-spacing:.15em;color:var(--s1)}
+  </style>
+  <div class="head"><div><div class="kick"><b>1</b>Ý tưởng</div><h2>Cùng một ảnh, năm kiểu đầu ra. App cần kiểu nào?</h2>
+    <p class="lede">Chọn kiểu đơn giản nhất đủ cho app. Đi từ nhãn cả ảnh sang box rồi sang mask, công gán nhãn tăng lên nhiều.</p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="tabs chips" id="taskTabs"></div>
+      <div class="scene">
+        <svg class="fig" viewBox="0 0 400 300" role="img" aria-label="Một người cạnh xe máy, năm kiểu nhãn">
+          <rect width="400" height="300" fill="var(--tint)"/>
+          <rect y="225" width="400" height="75" fill="var(--tint2)"/>
+          <!-- motorbike -->
+          <g fill="none" stroke="var(--ink2)" stroke-width="5"><circle cx="235" cy="240" r="26"/><circle cx="340" cy="240" r="26"/></g>
+          <path d="M235 240 L270 195 L320 195 L340 240 M270 195 L262 175 L285 175" fill="none" stroke="var(--ink2)" stroke-width="6" stroke-linecap="round"/>
+          <rect x="278" y="200" width="44" height="18" rx="3" fill="var(--board)" stroke="var(--ink2)" stroke-width="2"/>
+          <text x="300" y="214" text-anchor="middle" font-size="11" font-family="var(--f-mono)" fill="var(--ink)">29A-123.45</text>
+          <!-- person -->
+          <circle cx="120" cy="92" r="20" fill="#c99a74"/>
+          <path d="M98 88 Q120 58 142 88 Z" fill="#e1a12b"/>
+          <rect x="102" y="112" width="36" height="66" rx="10" fill="#4f6d8f"/>
+          <rect x="104" y="176" width="13" height="58" rx="5" fill="#2f3b4b"/><rect x="123" y="176" width="13" height="58" rx="5" fill="#2f3b4b"/>
+          <rect x="88" y="116" width="11" height="50" rx="5" fill="#4f6d8f"/><rect x="141" y="116" width="11" height="50" rx="5" fill="#4f6d8f"/>
+          <!-- classification -->
+          <g class="layer" data-l="cls"><rect x="14" y="14" width="196" height="34" rx="8" fill="var(--s1)"/><text x="112" y="37" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">"có người đội mũ"</text></g>
+          <!-- detection -->
+          <g class="layer" data-l="det" fill="none" stroke-width="3"><rect x="84" y="64" width="72" height="174" stroke="var(--s4)"/><rect x="94" y="62" width="52" height="30" stroke="var(--s5)"/><rect x="205" y="168" width="165" height="100" stroke="var(--s6)"/>
+            <g font-size="12" font-weight="700"><text x="84" y="58" fill="var(--s4)" stroke="none">nguoi</text><text x="150" y="80" fill="var(--s5)" stroke="none">mu</text><text x="205" y="162" fill="var(--s6)" stroke="none">xe_may</text></g></g>
+          <!-- segmentation -->
+          <g class="layer" data-l="seg" opacity=".55"><path d="M98 88 Q120 58 142 88 Z" fill="var(--s5)"/><path d="M100 92 a20 20 0 0 1 40 0 v20 h0 l12 4 v50 h-12 v12 l-3 56 h-34 l-3 -56 v-12 h-12 v-50 l12 -4 Z" fill="var(--s4)"/><path d="M209 240 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 M314 240 a26 26 0 1 0 52 0 a26 26 0 1 0 -52 0 M235 240 L270 190 L325 190 L340 240 Z" fill="var(--s6)"/></g>
+          <!-- keypoints -->
+          <g class="layer" data-l="kpt"><g stroke="var(--s3)" stroke-width="3"><path d="M120 92 L120 120 M104 122 L136 122 M104 122 L94 165 M136 122 L146 165 M111 178 L129 178 M111 178 L110 232 M129 178 L130 232 M104 122 L111 178 M136 122 L129 178"/></g>
+            <g fill="var(--s3)"><circle cx="120" cy="92" r="4.5"/><circle cx="104" cy="122" r="4.5"/><circle cx="136" cy="122" r="4.5"/><circle cx="94" cy="165" r="4.5"/><circle cx="146" cy="165" r="4.5"/><circle cx="111" cy="178" r="4.5"/><circle cx="129" cy="178" r="4.5"/><circle cx="110" cy="232" r="4.5"/><circle cx="130" cy="232" r="4.5"/></g></g>
+          <!-- ocr -->
+          <g class="layer" data-l="ocr"><rect x="274" y="196" width="52" height="26" fill="none" stroke="var(--s2)" stroke-width="3"/><rect x="230" y="118" width="150" height="34" rx="8" fill="var(--s2)"/><text x="305" y="141" text-anchor="middle" font-size="16" font-weight="700" fill="#fff" font-family="var(--f-mono)">"29A-123.45"</text><path d="M300 152 L300 194" stroke="var(--s2)" stroke-width="2" stroke-dasharray="4 3"/></g>
+        </svg>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex:1"><dl id="taskInfo"></dl></div>
+      <div class="callout"><b class="k">Mẹo</b>Không chắc? Bắt đầu bằng <b>classification</b> hoặc <b>detection</b>. Ghép hai model (detect → classify vùng cắt, detect → OCR) là một cách lấy bonus mà vẫn dễ gán nhãn.</div>
+    </div>
+  </div>
+</section>

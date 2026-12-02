@@ -1,0 +1,100 @@
+
+<!-- ======================= APP ======================= -->
+<section class="board" id="app" data-sec="s6" data-group="App" data-title="Model → luật → giao diện" style="--c:var(--s6);--ct:var(--s6t)">
+  <style>
+    #app .forms{display:flex;gap:calc(var(--u)*.45);flex-wrap:wrap}
+    #app .arch{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden}
+    #app pre.code{font-size:calc(var(--u)*.95);flex:1;min-height:0}
+  </style>
+  <div class="head"><div><div class="kick"><b>6</b>App</div><h2>Model chỉ trả về box, mask, keypoint và số. App biến chúng thành một quyết định cho người dùng.</h2>
+    <p class="lede">Hầu hết app có ba lớp. Lớp giữa (luật) là nơi ý tưởng của bạn sống: đếm, so ngưỡng, đo khoảng cách, nhớ qua nhiều frame. Chọn một hình thức app để xem khung code.</p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="arch"><svg class="fig" viewBox="0 0 520 300" role="img" aria-label="Ba lớp: model, luật, giao diện">
+        <defs><marker id="apAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>
+        <rect x="18" y="40" width="140" height="200" rx="14" fill="var(--s4t)" stroke="var(--s4)" stroke-width="2"/>
+        <text x="88" y="72" text-anchor="middle" font-weight="700" font-size="18" fill="var(--s4)">Model</text>
+        <text x="88" y="104" text-anchor="middle" font-size="13.5" fill="var(--ink2)">ảnh → box,</text><text x="88" y="122" text-anchor="middle" font-size="13.5" fill="var(--ink2)">class, conf</text>
+        <text x="88" y="208" text-anchor="middle" font-size="12.5" fill="var(--ink3)">bạn train</text>
+        <rect x="190" y="40" width="140" height="200" rx="14" fill="var(--s6t)" stroke="var(--s6)" stroke-width="3"/>
+        <text x="260" y="72" text-anchor="middle" font-weight="700" font-size="18" fill="var(--s6)">Luật</text>
+        <text x="260" y="104" text-anchor="middle" font-size="13.5" fill="var(--ink2)">đếm, ngưỡng,</text><text x="260" y="122" text-anchor="middle" font-size="13.5" fill="var(--ink2)">vùng, thời gian</text>
+        <text x="260" y="208" text-anchor="middle" font-size="12.5" fill="var(--ink3)">ý tưởng của bạn</text>
+        <rect x="362" y="40" width="140" height="200" rx="14" fill="var(--s8t)" stroke="var(--s8)" stroke-width="2"/>
+        <text x="432" y="72" text-anchor="middle" font-weight="700" font-size="18" fill="var(--s8)">Giao diện</text>
+        <text x="432" y="104" text-anchor="middle" font-size="13.5" fill="var(--ink2)" id="apUi1">web</text><text x="432" y="122" text-anchor="middle" font-size="13.5" fill="var(--ink2)" id="apUi2"></text>
+        <text x="432" y="208" text-anchor="middle" font-size="12.5" fill="var(--ink3)">người dùng thấy</text>
+        <path d="M158 140 H186" stroke="var(--ink3)" stroke-width="2.5" marker-end="url(#apAr)"/><path d="M330 140 H358" stroke="var(--ink3)" stroke-width="2.5" marker-end="url(#apAr)"/>
+        <text x="260" y="275" text-anchor="middle" font-size="13" fill="var(--ink3)">"3 người không đội mũ ở khu B · cảnh báo"</text>
+      </svg></div>
+      <div class="forms chips" id="apForms"></div>
+    </div>
+    <div class="col"><pre class="code" id="apCode"></pre><p class="small muted" id="apNote" style="margin:0"></p></div>
+  </div>
+</section>
+
+<section class="board" id="logic" data-sec="s6" data-group="App" data-title="Chống nhấp nháy" style="--c:var(--s6);--ct:var(--s6t)">
+  <style>
+    #logic .tl{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden}
+    #logic .ctl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.6) calc(var(--u)*1.6)}
+  </style>
+  <div class="head"><div><div class="kick"><b>6</b>App</div><h2>Trên video, model chớp tắt từng frame. Đừng để cảnh báo chớp theo.</h2>
+    <p class="lede">60 frame, một người đi vào khung hình ở frame 15 và ra ở frame 42. Model bỏ sót vài frame và báo nhầm vài frame. Tăng N: cảnh báo chỉ bật khi thấy N frame liền nhau.</p></div></div>
+  <div class="body c31">
+    <div class="col">
+      <div class="ctl"><div class="range"><span>Bật sau N frame</span><input type="range" id="lgN" min="1" max="8" value="1"><output id="lgNO"></output></div>
+        <div class="range"><span>Tắt sau M frame liền không thấy</span><input type="range" id="lgM" min="1" max="8" value="1"><output id="lgMO"></output></div></div>
+      <div class="tl"><svg class="fig" id="lgSvg" viewBox="0 0 760 250" role="img" aria-label="Dòng thời gian: thực tế, model, cảnh báo"></svg></div>
+      <pre class="code" style="font-size:calc(var(--u)*.95)"><span class="k">def</span> <span class="n">update</span>(seen):            <span class="c"># gọi mỗi frame, seen = model có thấy không</span>
+    S[<span class="s">"on_run"</span>]  = S[<span class="s">"on_run"</span>] + <span class="n">1</span> <span class="k">if</span> seen <span class="k">else</span> <span class="n">0</span>
+    S[<span class="s">"off_run"</span>] = <span class="n">0</span> <span class="k">if</span> seen <span class="k">else</span> S[<span class="s">"off_run"</span>] + <span class="n">1</span>
+    <span class="k">if</span> S[<span class="s">"on_run"</span>]  &gt;= N: S[<span class="s">"alert"</span>] = <span class="k">True</span>
+    <span class="k">if</span> S[<span class="s">"off_run"</span>] &gt;= M: S[<span class="s">"alert"</span>] = <span class="k">False</span>
+    <span class="k">return</span> S[<span class="s">"alert"</span>]</pre>
+    </div>
+    <div class="col">
+      <div class="card"><div class="stats"><div class="stat"><b id="lgFlip"></b><span>lần cảnh báo bật/tắt</span></div><div class="stat"><b id="lgFalse"></b><span>frame báo khi không có ai</span></div><div class="stat"><b id="lgLag"></b><span>frame trễ khi người vào</span></div></div></div>
+      <div class="card tint" id="lgRead"></div>
+      <div class="callout"><b class="k">Cùng ý tưởng</b>Đếm: lấy trung vị số vật trong 10 frame gần nhất. Tracking (<code>model.track</code>) cho mỗi vật một id; đếm id khi nó đi qua vạch thì không đếm một người hai lần (id vẫn có thể nhảy khi bị che).</div>
+      <p class="toy" style="margin:0">Chuỗi frame minh hoạ, cố định.</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="demo" data-sec="s6" data-group="App" data-title="Một demo đáng xem" style="--c:var(--s6);--ct:var(--s6t)">
+  <style>
+    #demo .story{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.8)}
+    #demo .shot{border-radius:calc(var(--u)*.7);background:var(--tint);padding:calc(var(--u)*.8);display:flex;flex-direction:column;gap:.35em}
+    #demo .shot i{font-style:normal;font:700 calc(var(--u)*.85)/1 var(--f-mono);color:var(--s6);letter-spacing:.1em}
+    #demo .shot b{font-size:calc(var(--u)*1.15)}
+    #demo .shot span{font-size:calc(var(--u)*.98);color:var(--ink2)}
+  </style>
+  <div class="head"><div><div class="kick"><b>6</b>App</div><h2>Demo 20–40 giây: một ca đúng, một ca khó, một ca sai.</h2>
+    <p class="lede">Người chấm xem demo trước khi đọc code. Một demo chỉ có ca đẹp làm người xem nghi ngờ; một ca sai được giải thích làm họ tin phần còn lại.</p></div></div>
+  <div class="body" style="grid-template-rows:auto 1fr">
+    <div class="story">
+      <div class="shot"><i>0–8 s</i><b>Vấn đề</b><span>Một câu: app cho ai, làm gì. Có thể là chữ trên màn hình.</span></div>
+      <div class="shot"><i>8–20 s</i><b>Ca đúng</b><span>Ảnh hoặc video thật của bạn, kết quả và quyết định của app.</span></div>
+      <div class="shot"><i>20–30 s</i><b>Ca khó</b><span>Tối, xa, che khuất, vật giống. App xử lý được hay không.</span></div>
+      <div class="shot"><i>30–40 s</i><b>Ca sai</b><span>Model sai ở đâu, và report nói gì về nó.</span></div>
+    </div>
+    <div class="body c3">
+      <div class="card"><h4>Quay màn hình</h4><p class="small">macOS: <kbd>⌘</kbd><kbd>⇧</kbd><kbd>5</kbd>. Windows: <kbd>Win</kbd><kbd>Alt</kbd><kbd>R</kbd> hoặc Snipping Tool. Linux: OBS, Kazam.</p></div>
+      <div class="card"><h4>Sang GIF nhỏ</h4><pre class="code" style="font-size:calc(var(--u)*.85)">ffmpeg -i demo.mov -vf "fps=8,scale=720:-1" docs/demo.gif</pre><p class="small muted">Dưới 10 MB để GitHub hiển thị. Dài hơn: mp4 trong <code>docs/</code> hoặc link YouTube/Drive.</p></div>
+      <div class="card"><h4>Không quay được?</h4><p class="small">3–4 ảnh chụp màn hình có chú thích trong <code>docs/</code> cũng đạt. App deploy được (HF Spaces, Streamlit Cloud): dán link vào mục App.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= GỠ LỖI ======================= -->
+<section class="board" id="trouble" data-sec="s7" data-group="Gỡ lỗi" data-title="Khi có lỗi" style="--c:var(--s7);--ct:var(--s7t)">
+  <style>
+    #trouble .acc{columns:2;column-gap:calc(var(--u)*2.2);font-size:calc(var(--u)*1.0)}
+    #trouble .acc details>div{font-size:.95em;padding-top:.15em}
+    #trouble .acc details{break-inside:avoid}
+    #trouble .acc code{font-size:.9em}
+  </style>
+  <div class="head"><div><div class="kick"><b>7</b>Gỡ lỗi</div><h2>Lỗi hay gặp, và cách gỡ.</h2>
+    <p class="lede">Hầu hết lỗi rơi vào ba nhóm: dữ liệu sai định dạng, môi trường (GPU, thư viện), và hiểu nhầm con số. Dùng <kbd>/</kbd> để tìm nhanh.</p></div></div>
+  <div class="body"><div class="acc" id="trAcc"></div></div>
+</section>

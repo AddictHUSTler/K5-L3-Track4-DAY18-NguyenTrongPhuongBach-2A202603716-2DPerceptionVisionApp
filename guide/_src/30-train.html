@@ -1,0 +1,199 @@
+
+<!-- ======================= TRAIN ======================= -->
+<section class="board" id="train" data-sec="s4" data-group="Train" data-title="Đường cong train" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>
+    #train .plot{background:var(--tint);border-radius:calc(var(--u)*.9);flex:1;min-height:0;overflow:hidden}
+    #train .ctl{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.6) calc(var(--u)*1.6)}
+    #train .read{font-size:calc(var(--u)*1.12)}
+  </style>
+  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Đọc đường cong trước khi đọc con số cuối.</h2>
+    <p class="lede">Kéo các thanh trượt. Ba điều mọi người gặp lần đầu: vài epoch đầu gần như bằng 0 (warm-up), từ đầu cần nhiều dữ liệu hơn hẳn fine-tune, và dữ liệu ít thì val đi xuống khi train quá lâu.</p></div></div>
+  <div class="body c31">
+    <div class="col">
+      <div class="ctl">
+        <div class="range"><span>Ảnh train</span><input type="range" id="trN" min="30" max="1500" step="10" value="150"><output id="trNO"></output></div>
+        <div class="range"><span>Epoch</span><input type="range" id="trE" min="1" max="150" value="50"><output id="trEO"></output></div>
+      </div>
+      <div class="chips" id="trInit"><button class="chip on" data-v="pre">Fine-tune từ weights có sẵn</button><button class="chip" data-v="scratch">Train từ đầu (random)</button><button class="chip" data-v="aug">Fine-tune + augmentation mạnh</button></div>
+      <div class="plot"><svg class="fig" id="trSvg" viewBox="0 0 760 330" role="img" aria-label="Đường cong loss và mAP theo epoch"></svg></div>
+      <p class="toy" style="margin:0">Số minh hoạ từ một mô phỏng, không phải kết quả thật. Hình dạng đường cong là thứ cần nhớ.</p>
+    </div>
+    <div class="col">
+      <div class="card read"><span class="lbl">Đọc đồ thị</span><div id="trRead"></div></div>
+      <div class="callout warn"><b class="k">Thật, đo trong lab này</b>Fine-tune YOLO26n, 3 epoch trên CPU: score cao nhất 0.003, không vẽ được box nào. 30 epoch: test mAP50 0.26. Không phải code hỏng: 3 epoch vẫn nằm trọn trong giai đoạn warm-up mặc định (<code>warmup_epochs=3</code>), model chưa kịp học.</div>
+      <div class="callout"><b class="k">Chọn epoch thế nào</b>Đừng chọn bằng tập test. Lấy epoch tốt nhất trên <b>val</b> (Ultralytics tự giữ <code>best.pt</code> theo val).</div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="recipes" data-sec="s4" data-group="Train" data-title="Công thức theo công cụ" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>
+    #recipes .tabs{display:flex;gap:calc(var(--u)*.45);flex-wrap:wrap}
+    #recipes .rc{display:none;grid-template-columns:1.5fr 1fr;gap:calc(var(--u)*1.4);min-height:0}
+    #recipes .rc.on{display:grid}
+    #recipes pre.code{font-size:calc(var(--u)*.98);max-height:100%}
+    #recipes .side{display:flex;flex-direction:column;gap:calc(var(--u)*.8)}
+  </style>
+  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Công cụ nào cũng được. Đây là điểm bắt đầu cho vài lựa chọn phổ biến.</h2>
+    <p class="lede">Mỗi công thức là bản tối thiểu để chạy được. Chọn theo bài toán bạn đã chọn, và theo thứ bạn đã quen.</p></div></div>
+  <div class="tabs chips" id="rcTabs"></div>
+  <div class="body" id="rcBody" style="margin-top:calc(var(--u)*1)">
+    <div class="rc" data-r="Ultralytics · detect / segment / pose / classify">
+<pre class="code"><span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+
+model = YOLO(<span class="s">"yolo26n.pt"</span>)          <span class="c"># -seg.pt, -pose.pt, -cls.pt cho bài khác</span>
+model.train(data=<span class="s">"data.yaml"</span>, epochs=<span class="n">50</span>, imgsz=<span class="n">640</span>, seed=<span class="n">0</span>)
+metrics = model.val(data=<span class="s">"data.yaml"</span>, split=<span class="s">"test"</span>)   <span class="c"># chỉ chạy một lần, ở cuối</span>
+print(metrics.box.map50, metrics.box.map)
+
+r = model(<span class="s">"anh.jpg"</span>)[<span class="n">0</span>]                    <span class="c"># dùng trong app</span>
+<span class="k">for</span> b <span class="k">in</span> r.boxes: print(r.names[int(b.cls)], float(b.conf))</pre>
+      <div class="side"><div class="card tint"><h4>Hợp khi</h4><p class="small">Detection, segmentation, keypoint với nhãn định dạng YOLO. Đổi task thì đổi cả định dạng nhãn (pose cần <code>kpt_shape</code> trong data.yaml) và cách đọc kết quả trong app.</p></div>
+        <div class="callout"><b class="k">data.yaml</b><code>path</code>, <code>train</code>, <code>val</code>, <code>test</code>, <code>names</code>. Đường dẫn tuyệt đối cho Colab đỡ lỗi.</div></div>
+    </div>
+    <div class="rc" data-r="torchvision · classification (fine-tune)">
+<pre class="code"><span class="k">import</span> torch, torchvision <span class="k">as</span> tv
+tf = tv.models.ResNet18_Weights.DEFAULT.transforms()
+train = tv.datasets.ImageFolder(<span class="s">"data/train"</span>, transform=tf)   <span class="c"># mỗi class một thư mục</span>
+dl = torch.utils.data.DataLoader(train, batch_size=<span class="n">32</span>, shuffle=<span class="k">True</span>)
+
+m = tv.models.resnet18(weights=<span class="s">"DEFAULT"</span>)
+m.fc = torch.nn.Linear(m.fc.in_features, len(train.classes))   <span class="c"># head mới</span>
+opt = torch.optim.AdamW(m.parameters(), lr=<span class="n">3e-4</span>)
+<span class="k">for</span> epoch <span class="k">in</span> range(<span class="n">10</span>):
+    <span class="k">for</span> x, y <span class="k">in</span> dl:
+        loss = torch.nn.functional.cross_entropy(m(x), y)
+        opt.zero_grad(); loss.backward(); opt.step()</pre>
+      <div class="side"><div class="card tint"><h4>Hợp khi</h4><p class="small">Mỗi ảnh một nhãn: loại rác, lá bệnh hay khoẻ, món ăn. Gán nhãn nhanh nhất: chỉ cần chia thư mục.</p></div>
+        <div class="callout"><b class="k">Nhớ</b>Thêm vòng đo trên <code>data/val</code> mỗi epoch (<code>m.eval()</code> + <code>torch.no_grad()</code>, rồi <code>m.train()</code> lại), lưu checkpoint tốt nhất theo val và dùng nó để đo test.</div></div>
+    </div>
+    <div class="rc" data-r="Hugging Face · classification / detection">
+<pre class="code"><span class="k">from</span> transformers <span class="k">import</span> AutoImageProcessor, AutoModelForImageClassification
+<span class="k">from</span> datasets <span class="k">import</span> load_dataset
+
+ds = load_dataset(<span class="s">"imagefolder"</span>, data_dir=<span class="s">"data"</span>)          <span class="c"># train/ val/ test/</span>
+ckpt = <span class="s">"google/vit-base-patch16-224"</span>
+proc = AutoImageProcessor.from_pretrained(ckpt)
+labels = ds[<span class="s">"train"</span>].features[<span class="s">"label"</span>].names
+model = AutoModelForImageClassification.from_pretrained(
+    ckpt, num_labels=len(labels), ignore_mismatched_sizes=<span class="k">True</span>)
+<span class="c"># rồi Trainer(...) như hướng dẫn image classification của HF;</span>
+<span class="c"># detection: AutoModelForObjectDetection (DETR, RT-DETR) + nhãn COCO</span></pre>
+      <div class="side"><div class="card tint"><h4>Hợp khi</h4><p class="small">Muốn thử backbone transformer, hoặc đẩy model lên Hub để app tải về.</p></div>
+        <div class="callout"><b class="k">App nhanh</b>Model trên Hub + Gradio Space = demo có link công khai.</div></div>
+    </div>
+    <div class="rc" data-r="Không code · Teachable Machine, Roboflow, Edge Impulse">
+      <div class="card"><h3>Được, nếu bạn vẫn làm phần "của bạn"</h3>
+        <ul class="t"><li>Dataset vẫn do bạn chụp và gán nhãn.</li><li>Bạn vẫn phải <b>tự đo</b> trên ảnh test riêng, không chỉ chép số tool hiện ra.</li><li>App vẫn do bạn ráp: tải model đã export (TF.js, ONNX, TFLite) vào trang web hoặc app của bạn.</li><li>REPORT ghi rõ tool làm gì, bạn làm gì.</li></ul></div>
+      <div class="side"><div class="card tint"><h4>Hợp khi</h4><p class="small">Muốn dồn thời gian vào dữ liệu và app (web, mobile, phần cứng) hơn là code train.</p></div>
+        <div class="callout warn"><b class="k">Cẩn thận</b>Một số tool tự chia train/test ngẫu nhiên theo ảnh. Frame cùng video sẽ rò rỉ: tự giữ một tập test riêng.</div></div>
+    </div>
+    <div class="rc" data-r="Không train · zero-shot so sánh">
+      <div class="card"><h3>Model zero-shot là baseline, không phải bài nộp</h3>
+        <p>YOLO-World, Grounding DINO, CLIP, SAM 3 nhận text prompt, không cần train (SAM và SAM 2 nhận point hoặc box). Dùng chúng để:</p>
+        <ul class="t"><li>làm <b>nhãn nháp</b> (rồi sửa tay);</li><li>làm <b>baseline</b>: model bạn train có hơn zero-shot không, trên cùng tập test? Kết quả nào cũng là một phát hiện đáng viết.</li></ul></div>
+      <div class="side"><div class="callout bad"><b class="k">Không đạt</b>App chỉ gọi model zero-shot, không train gì: thiếu mục "model bạn tự train".</div>
+        <div class="callout ok"><b class="k">Bonus</b>Bảng so sánh công bằng: zero-shot vs model của bạn, cùng tập test; ngưỡng của mỗi model chọn riêng trên val.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="experiment" data-sec="s4" data-group="Train" data-title="Thử nghiệm công bằng" style="--c:var(--s4);--ct:var(--s4t)">
+  <style>
+    #experiment table{border-collapse:collapse;width:100%;font-size:calc(var(--u)*1.05)}
+    #experiment th,#experiment td{padding:.4em .6em;border-bottom:1px solid var(--line);text-align:left}
+    #experiment th{font:700 calc(var(--u)*.85)/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+    #experiment td.n{font-family:var(--f-mono);text-align:right}
+    #experiment tr.sel td{background:var(--s4t)}
+    #experiment .q{display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
+    #experiment .qa{border:1px solid var(--line);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.7) calc(var(--u)*.9)}
+    #experiment .qa .opts{display:flex;gap:.5em;margin-top:.45em}
+    #experiment .qa .fb{margin-top:.4em;font-size:.92em;display:none}
+    #experiment .qa.done .fb{display:block}
+  </style>
+  <div class="head"><div><div class="kick"><b>4</b>Train</div><h2>Muốn cải tiến? Đổi một thứ, giữ tập đo, ghi lại.</h2>
+    <p class="lede">Mục 6 của REPORT (tuỳ chọn, có điểm cộng). Một bảng như bên trái là đủ: mỗi dòng một lần chạy, có ghi chú đổi gì.</p></div></div>
+  <div class="body c2">
+    <div class="col">
+      <table><thead><tr><th>tag</th><th>đổi gì</th><th>val mAP50</th><th>test mAP50</th><th>ms/ảnh</th></tr></thead>
+        <tbody>
+          <tr><td>base</td><td>yolo26n, 50 ep, 640</td><td class="n">0.61</td><td class="n">–</td><td class="n">38</td></tr>
+          <tr><td>more_night</td><td>+120 ảnh tối</td><td class="n">0.66</td><td class="n">–</td><td class="n">38</td></tr>
+          <tr><td>s_model</td><td>yolo26s</td><td class="n">0.68</td><td class="n">–</td><td class="n">95</td></tr>
+          <tr class="sel"><td>final</td><td>more_night + yolo26n</td><td class="n">0.66</td><td class="n">0.58</td><td class="n">38</td></tr>
+        </tbody></table>
+      <p class="toy" style="margin:0">Bảng ví dụ. Cột test chỉ điền một lần, cho model đã chốt bằng val. File CSV do tool ghi ra (ví dụ <code>results.csv</code>) hoặc output của lệnh đo là đủ làm log; bảng gõ tay thì chưa.</p>
+      <div class="callout"><b class="k">Vì sao chọn final là n chứ không phải s?</b>s cao hơn 0.02 trên val nhưng chậm gấp 2.5 lần; app chạy webcam cần &lt; 50 ms. Lý do như vậy đáng điểm hơn một con số cao.</div>
+    </div>
+    <div class="col q" id="expQuiz"></div>
+  </div>
+</section>
+
+<!-- ======================= ĐO ======================= -->
+<section class="board" id="measure" data-sec="s5" data-group="Đo" data-title="Ngưỡng: precision vs recall" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #measure .strip{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden}
+    #measure .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.7)}
+    #measure .grid3 .card{padding:calc(var(--u)*.7) calc(var(--u)*.9)}
+    #measure .grid3 b{display:block;font:800 calc(var(--u)*2.2)/1 var(--f-display)}
+    #measure .grid3 span{font-size:calc(var(--u)*.95);color:var(--ink3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>5</b>Đo</div><h2>Một model, nhiều con số: tuỳ bạn đặt ngưỡng confidence ở đâu.</h2>
+    <p class="lede">Mỗi chấm là một dự đoán, xếp theo confidence. <b style="color:var(--ok)">Xanh</b> = trúng một vật thật, <b style="color:var(--bad)">đỏ</b> = báo nhầm. 24 vật thật trong tập test. Với detection, &ldquo;trúng&rdquo; nghĩa là đúng class và IoU với box thật ≥ 0.5. Kéo ngưỡng.</p></div></div>
+  <div class="body c31">
+    <div class="col">
+      <div class="range"><span>Ngưỡng conf</span><input type="range" id="msT" min="0.05" max="0.95" step="0.01" value="0.5"><output id="msTO"></output></div>
+      <div class="strip"><svg class="fig" id="msSvg" viewBox="0 0 760 300" role="img" aria-label="Dự đoán xếp theo confidence và đường precision-recall"></svg></div>
+      <div class="grid3"><div class="card"><b id="msTP" style="color:var(--ok)"></b><span>trúng (TP)</span></div><div class="card"><b id="msFP" style="color:var(--bad)"></b><span>báo nhầm (FP)</span></div><div class="card"><b id="msFN" style="color:var(--warn)"></b><span>bỏ sót (FN)</span></div></div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="stats"><div class="stat"><b id="msP"></b><span>precision = TP / (TP + FP)</span></div><div class="stat"><b id="msR"></b><span>recall = TP / số vật thật</span></div></div></div>
+      <div class="card tint" id="msWhich"></div>
+      <div class="callout"><b class="k">mAP</b>AP tóm cả đường cong của một class thành một số; mAP là trung bình qua các class (mAP50: IoU ≥ 0.5; mAP50-95: trung bình qua IoU 0.5 → 0.95). Ghi rõ biến thể. Nó tốt để so hai model, không nói app nên đặt ngưỡng nào. App chạy ở <b>một</b> ngưỡng: báo P và R ở ngưỡng đó.</div>
+      <p class="toy" style="margin:0">Dữ liệu minh hoạ, cố định.</p>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="errors" data-sec="s5" data-group="Đo" data-title="Nhìn ảnh sai, gọi tên lỗi" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #errors .types{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.6)}
+    #errors .types button{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.6) calc(var(--u)*.8);background:var(--board);display:grid;grid-template-columns:calc(var(--u)*5.5) 1fr;gap:calc(var(--u)*.7);align-items:center}
+    #errors .types button.on{border-color:var(--s5);background:var(--s5t)}
+    #errors .types svg{width:100%;height:auto;border-radius:.4em;background:var(--tint)}
+    #errors .types b{font-size:calc(var(--u)*1.1)}
+    #errors .types span{display:block;font-size:calc(var(--u)*.9);color:var(--ink3)}
+    #errors .det h3{margin-top:0}
+    #errors .det dl{display:grid;grid-template-columns:auto 1fr;gap:.5em 1em;margin:.4em 0 0}
+    #errors .det dt{font:700 calc(var(--u)*.85)/1.8 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+    #errors .det dd{margin:0}
+  </style>
+  <div class="head"><div><div class="kick"><b>5</b>Đo</div><h2>Số đo nói "bao nhiêu". Ảnh sai nói "vì sao", và nên làm gì tiếp.</h2>
+    <p class="lede">Gom ảnh sai thành vài nhóm. Mỗi nhóm có một cách sửa khác nhau, và hầu hết là sửa <b>dữ liệu</b>, không phải đổi model. Bấm từng loại.</p></div></div>
+  <div class="body c2">
+    <div class="types" id="erTypes"></div>
+    <div class="col"><div class="card det" id="erDet" style="flex:1"></div>
+      <div class="callout ok"><b class="k">REPORT mục 4</b>2–4 ảnh sai thật của model bạn, mỗi ảnh một câu: loại lỗi gì, đoán vì sao. Cách nhanh: chạy model trên val, xếp ảnh theo số lỗi, xem 8 ảnh tệ nhất. Ảnh sai trên test chỉ xem sau khi đã chốt model, để viết REPORT, không để chỉnh tiếp.</div></div>
+  </div>
+</section>
+
+<section class="board" id="honest" data-sec="s5" data-group="Đo" data-title="Số này có tin được không?" style="--c:var(--s5);--ct:var(--s5t)">
+  <style>
+    #honest .cards{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:calc(var(--u)*1);flex:1}
+    #honest .flip{perspective:1200px;cursor:pointer;min-height:calc(var(--u)*13)}
+    #honest .flip .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+    #honest .flip.on .in{transform:rotateY(180deg)}
+    #honest .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1) calc(var(--u)*1.2);display:flex;flex-direction:column;gap:.4em;border:1px solid var(--line);background:var(--board)}
+    #honest .face.back{transform:rotateY(180deg);background:var(--s5t);border-color:transparent}
+    #honest .face q{font:700 calc(var(--u)*1.75)/1.3 var(--f-display);quotes:"“" "”"}
+    #honest .face .small{font-size:calc(var(--u)*1.2)}
+    #honest .face .v{font-size:calc(var(--u)*1.3)!important}
+    #honest .face .tap{margin-top:auto;font-size:calc(var(--u)*.88);color:var(--ink3)}
+    #honest .face .v{font:800 calc(var(--u)*1.0)/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+    #honest .face .v.bad{color:var(--bad)}#honest .face .v.ok{color:var(--ok)}#honest .face .v.warn{color:var(--warn)}
+    @media (prefers-reduced-motion: reduce){#honest .flip.on .front{visibility:hidden}#honest .flip .in{transition:none}}
+  </style>
+  <div class="head"><div><div class="kick"><b>5</b>Đo</div><h2>Sáu câu trong report. Câu nào bạn tin? Đoán rồi lật thẻ.</h2>
+    <p class="lede">Mục "đo trung thực" nặng nhất rubric (25 điểm). Kết quả xấu mà đo đúng được điểm cao; kết quả đẹp mà đo sai bị trần 50.</p></div></div>
+  <div class="body"><div class="cards" id="hoCards"></div></div>
+</section>

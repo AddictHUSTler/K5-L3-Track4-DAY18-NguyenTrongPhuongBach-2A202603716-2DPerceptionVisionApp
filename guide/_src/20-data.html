@@ -1,0 +1,123 @@
+
+<!-- ======================= DỮ LIỆU ======================= -->
+<section class="board" id="collect" data-sec="s2" data-group="Dữ liệu" data-title="Bao nhiêu ảnh là đủ?" style="--c:var(--s2);--ct:var(--s2t)">
+  <style>
+    #collect .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*.8)}
+    #collect .bin{border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.7) calc(var(--u)*.9);background:var(--tint)}
+    #collect .bin b{display:block;font:800 calc(var(--u)*2.2)/1 var(--f-display)}
+    #collect .bin span{font-size:calc(var(--u)*.95);color:var(--ink3)}
+    #collect .bin.train b{color:var(--s4)}#collect .bin.val b{color:var(--s3)}#collect .bin.test b{color:var(--s5)}
+    #collect .warns{display:flex;flex-direction:column;gap:calc(var(--u)*.4);font-size:calc(var(--u)*1.05)}
+    #collect .warns div{padding:.35em .7em;border-radius:.4em}
+    #collect .warns .w{background:var(--warnt);color:var(--warn)}#collect .warns .g{background:var(--okt);color:var(--ok)}
+    #collect .div .chip{font-size:calc(var(--u)*1.02)}
+    #collect .meter{height:calc(var(--u)*.7);background:var(--tint);border-radius:9px;overflow:hidden;margin-top:.4em}
+    #collect .meter i{display:block;height:100%;background:var(--s2);width:0;transition:width .3s}
+  </style>
+  <div class="head"><div><div class="kick"><b>2</b>Dữ liệu</div><h2>Ít ảnh mà đa dạng tốt hơn nhiều ảnh giống nhau.</h2>
+    <p class="lede">Kéo thanh trượt để xem dataset của bạn được chia thế nào. "Nguồn" là một video, một buổi chụp, một địa điểm: mọi ảnh của cùng một nguồn phải nằm trong cùng một split.</p></div></div>
+  <div class="body c2">
+    <div class="col">
+      <div class="range"><span>Số nguồn</span><input type="range" id="cSrc" min="1" max="12" value="5"><output id="cSrcO">5</output></div>
+      <div class="range"><span>Ảnh mỗi nguồn</span><input type="range" id="cPer" min="5" max="80" step="5" value="30"><output id="cPerO">30</output></div>
+      <div class="range"><span>Số class</span><input type="range" id="cCls" min="1" max="8" value="2"><output id="cClsO">2</output></div>
+      <div class="range"><span>Vật mỗi ảnh</span><input type="range" id="cObj" min="1" max="10" value="2"><output id="cObjO">2</output></div>
+      <div class="bins"><div class="bin train"><b id="cTr">0</b><span>train · <i id="cTrS"></i></span></div><div class="bin val"><b id="cVa">0</b><span>val · <i id="cVaS"></i></span></div><div class="bin test"><b id="cTe">0</b><span>test · <i id="cTeS"></i></span></div></div>
+      <div class="warns" id="cWarn"></div>
+      <p class="toy">Chia theo nguồn, khoảng 70 / 15 / 15. Vật mỗi class tính như thể các class chia đều; thực tế hiếm khi đều, nên đếm lại sau khi gán nhãn. Chia split trước, rồi mới augmentation, và chỉ augmentation trên train.</p>
+    </div>
+    <div class="col">
+      <div class="card div"><span class="lbl">Đa dạng: tick những gì dataset của bạn có</span>
+        <div class="chips" id="cDiv"></div>
+        <div class="meter"><i id="cDivM"></i></div><p class="small muted" id="cDivT" style="margin:.4em 0 0"></p></div>
+      <div class="card tint"><h4>Ảnh "khó" đáng giá nhất</h4><p class="small">Chụp cả ảnh <b>không có vật</b> nhưng có thứ trông giống (chai nhựa cạnh chai thuỷ tinh, mũ lưỡi trai cạnh mũ bảo hiểm). Model học "không phải" từ chính những ảnh này.</p></div>
+      <div class="callout bad"><b class="k">Riêng tư</b>Chụp người phải được họ đồng ý. Không đưa lên repo khuôn mặt, biển số nhận diện được của người lạ: làm mờ, hoặc chọn chủ đề khác. Ảnh tải về: ghi nguồn và license.</div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="split" data-sec="s2" data-group="Dữ liệu" data-title="Chia dữ liệu không rò rỉ" style="--c:var(--s2);--ct:var(--s2t)">
+  <style>
+    #split .ctrl{display:flex;gap:calc(var(--u)*.6);flex-wrap:wrap;align-items:center}
+    #split .panel{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden;flex:1;min-height:0}
+    #split .res{font-size:calc(var(--u)*1.15)}
+    #split .res .big{font-size:calc(var(--u)*3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>2</b>Dữ liệu</div><h2>Hai frame liền nhau gần như giống hệt. Đừng để một frame ở train, frame kia ở test.</h2>
+    <p class="lede">36 frame cắt từ 4 video. Bấm để chia. Đường đỏ nối một ảnh test với "anh em" của nó (cách ≤ 2 frame, cùng video) đang nằm trong train.</p></div></div>
+  <div class="body c31">
+    <div class="col">
+      <div class="ctrl"><button class="btn" id="spRand">Chia ngẫu nhiên theo ảnh</button><button class="btn ghost" id="spSrc">Chia theo nguồn (video)</button><button class="btn ghost" id="spShuffle">↻ xáo lại</button></div>
+      <div class="panel"><svg class="fig" id="spSvg" viewBox="0 0 760 380" role="img" aria-label="Frame từ bốn video được chia vào train, val, test"></svg></div>
+    </div>
+    <div class="col">
+      <div class="card res"><span class="lbl">Ảnh test có anh em trong train</span><div class="big" id="spLeak">–</div><p class="small" id="spMsg">Chọn một cách chia.</p></div>
+      <div class="callout"><b class="k">Vì sao quan trọng</b>Nếu test có "anh em" trong train, model chỉ cần nhớ là đúng. Số đo đẹp, rồi app hỏng ngay ở cảnh mới.</div>
+      <div class="callout ok"><b class="k">Cách làm</b>Đặt tên <code>nguon_0001.jpg</code>. Chia bằng tên nguồn, không bằng tên file ngẫu nhiên; chọn một cảnh mới làm test.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= NHÃN ======================= -->
+<section class="board" id="label" data-sec="s3" data-group="Nhãn" data-title="Soát nhãn: tìm 4 lỗi" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #label .scene{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden;cursor:crosshair}
+    #label .bx{cursor:pointer}
+    #label .found{animation:pop .35s ease}
+    @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+    #label .list{display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+    #label .list div{display:grid;grid-template-columns:auto 1fr;gap:.6em;align-items:baseline;padding:.45em .7em;border-radius:.5em;background:var(--tint);color:var(--ink3);font-size:calc(var(--u)*1.05)}
+    #label .list div.got{background:var(--okt);color:var(--ink)}
+    #label .list div i{font-style:normal;font-weight:700}
+    #label .flow{display:flex;align-items:center;gap:.45em;flex-wrap:wrap;font-size:calc(var(--u)*1.0)}
+    #label .flow span{background:var(--board);border:1px solid var(--line);border-radius:.45em;padding:.25em .6em}
+    #label .flow b{color:var(--s3)}
+  </style>
+  <div class="head"><div><div class="kick"><b>3</b>Nhãn</div><h2>Nhãn nháp từ model lớn gần như luôn có lỗi. Bạn tìm được cả 4 không?</h2>
+    <p class="lede">Nhãn cần có: <b style="color:var(--s5)">mu</b> (đội mũ bảo hộ) và <b style="color:var(--s2)">khong_mu</b>. Bấm vào box sai, hoặc vào chỗ thiếu box.</p></div></div>
+  <div class="body c31">
+    <div class="col">
+      <div class="scene"><svg class="fig" id="lbSvg" viewBox="0 0 760 360" role="img" aria-label="Năm công nhân, nhãn nháp có lỗi"></svg></div>
+      <div class="flow"><span>model lớn</span>→<span>nhãn <b>nháp</b></span>→<span>soát từng ảnh</span>→<span>sửa tay</span>→<span>train</span><span style="margin-left:auto;border-color:var(--s5)">test: gán tay 100%</span></div>
+    </div>
+    <div class="col">
+      <div class="card"><span class="lbl">Đã tìm <span id="lbScore">0</span> / 4</span><div class="list" id="lbList"></div>
+        <div style="display:flex;gap:.6em;margin-top:.8em"><button class="btn ghost" id="lbShow">Hiện đáp án</button><button class="btn ghost" id="lbReset">Chơi lại</button></div></div>
+      <div class="callout"><b class="k">Vì sao test phải gán tay</b>Đo model nhỏ bằng nhãn của model lớn là đo "giống model lớn đến đâu", không phải "đúng đến đâu". Lỗi hệ thống của model lớn sẽ thành "đáp án".</div>
+    </div>
+  </div>
+</section>
+
+<section class="board" id="format" data-sec="s3" data-group="Nhãn" data-title="Một box, ba cách ghi" style="--c:var(--s3);--ct:var(--s3t)">
+  <style>
+    #format .canvas{background:var(--tint);border-radius:calc(var(--u)*.9);overflow:hidden;touch-action:none;cursor:crosshair;position:relative}
+    #format .rows{display:flex;flex-direction:column;gap:calc(var(--u)*.55)}
+    #format .row{display:grid;grid-template-columns:calc(var(--u)*11) 1fr;gap:.8em;align-items:center;font-size:calc(var(--u)*1.05)}
+    #format .row code{font-size:calc(var(--u)*1.15);padding:.3em .6em;background:var(--code);border-radius:.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #format .row code.bad{background:var(--badt);color:var(--bad)}
+    #format .row b{font-weight:600;color:var(--ink2)}
+    #format .bugs{display:flex;flex-direction:column;gap:.35em}
+  </style>
+  <div class="head"><div><div class="kick"><b>3</b>Nhãn</div><h2>Kéo chuột để vẽ một box. Cùng một box, mỗi tool ghi một kiểu.</h2>
+    <p class="lede">Ảnh 640 × 480. Nhiều bug định dạng không làm code báo lỗi: model vẫn train, chỉ học sai, và mAP thấp mà không ai biết vì sao. Luôn vẽ nhãn lên ảnh để kiểm.</p></div></div>
+  <div class="body c12">
+    <div class="col">
+      <div class="canvas"><svg class="fig" id="fmSvg" viewBox="0 0 640 480" role="img" aria-label="Vẽ box trên ảnh 640 × 480"></svg></div>
+      <p class="toy" style="margin:0">Kéo để vẽ lại; box chấm đỏ = cách một tool khác hiểu dòng nhãn của bạn khi bật bug.</p>
+    </div>
+    <div class="col">
+      <div class="card"><div class="rows">
+        <div class="row"><b>pixel xyxy</b><code id="fmXyxy"></code></div>
+        <div class="row"><b>COCO (x, y, w, h)</b><code id="fmCoco"></code></div>
+        <div class="row"><b>YOLO .txt</b><code id="fmYolo"></code></div>
+        <div class="row"><b>YOLO-seg .txt</b><code id="fmSeg"></code></div>
+      </div></div>
+      <div class="card tint"><span class="lbl">Bật một bug, xem nó phá gì</span><div class="bugs">
+        <label class="check"><input type="checkbox" id="fmBugNorm"><span>Quên chia cho W, H (toạ độ &gt; 1)</span></label>
+        <label class="check"><input type="checkbox" id="fmBugCenter"><span>Ghi góc trái trên, tool đọc như tâm (xywh ↔ cxcywh)</span></label>
+        <label class="check"><input type="checkbox" id="fmBugSwap"><span>Ảnh dọc bị xoay khi đọc (EXIF), nhãn thì không</span></label>
+      </div><p class="small" id="fmBugMsg" style="margin:.6em 0 0"></p></div>
+      <div class="callout"><b class="k">Classification</b>Với Ultralytics hoặc torchvision ImageFolder, không cần file nhãn: mỗi class một thư mục, <code>train/meo/…jpg</code>, <code>train/cho/…jpg</code>.</div>
+    </div>
+  </div>
+</section>
