@@ -21,6 +21,7 @@ LOCAL_DIRS = {".git", ".venv", "__pycache__", ".ipynb_checkpoints", "runs"}
 LOCAL_FILES = {".git", ".DS_Store", ".env"}
 NUMBER = r"[+-]?\d+(?:[.,]\d+)?(?!\w|[.,]\d)"
 TEST_METRIC = re.compile(rf"^\s*(?:[-*]\s+)?Kết quả test\s*:\s*[^=\n]+?\s*=\s*{NUMBER}", re.I | re.M)
+LEGACY_TEST_SUMMARY = re.compile(r"^[ \t]*(?:[-*][ \t]+)?test[ \t]*:[^\n;]+", re.I | re.M)
 COMMON_METRIC = re.compile(
     rf"\b(?:accuracy|recall|precision|f1|mAP(?:50(?:-95)?)?|mae|iou|oks|latency)\b"
     rf"\s*(?:[:=]\s*)?{NUMBER}", re.I
@@ -107,9 +108,11 @@ def main() -> int:
     if text.lstrip().startswith("# <"):
         fails.append("đặt tên app ở dòng tiêu đề đầu REPORT")
     measure = found.get("Đo trung thực") or ""
+    claims = re.split(r"[\n;]|,(?=\s)", measure)
+    claims.extend(LEGACY_TEST_SUMMARY.findall(measure))
     legacy_metric = any(
         TEST_CONTEXT.search(claim) and not OTHER_CONTEXT.search(claim) and COMMON_METRIC.search(claim)
-        for claim in re.split(r"[\n;]|,(?=\s)", measure)
+        for claim in claims
     )
     if not (TEST_METRIC.search(measure) or legacy_metric):
         fails.append("mục “Đo trung thực” cần metric và giá trị trên test, ví dụ: Kết quả test: Accuracy = 0.87")

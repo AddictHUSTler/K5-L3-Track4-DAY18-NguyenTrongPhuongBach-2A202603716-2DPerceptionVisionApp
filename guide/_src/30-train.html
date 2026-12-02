@@ -69,7 +69,7 @@ project = str(Path(<span class="s">"runs/val-preview"</span>).resolve())
     model.predict(<span class="s">"dataset/images/val"</span>, conf=conf, save=<span class="k">True</span>,
                   project=project, name=<span class="s">f"conf-{conf:g}"</span>)</pre>
         <p class="small">Ghi một dòng chứa ngưỡng đã chọn vào <code>models/conf.txt</code>, dùng dấu chấm thập phân. Các mẫu app sẽ đọc tệp này.</p>
-        <p class="small"><b>3. Đo test.</b> Chạy sau khi chốt cấu hình trên val. mAP tính trên nhiều ngưỡng. Nếu báo precision và recall tại ngưỡng vận hành, dùng giá trị trong <code>models/conf.txt</code>.</p>
+        <p class="small"><b>3. Đo test.</b> Chạy sau khi chốt cấu hình trên val. Lấy mAP ở dòng in cuối. Để báo precision và recall của app, chạy dự đoán test với ngưỡng trong <code>models/conf.txt</code> và ghép dự đoán với nhãn theo lớp và IoU.</p>
 <pre class="code"><span class="k">from</span> pathlib <span class="k">import</span> Path
 <span class="k">from</span> ultralytics <span class="k">import</span> YOLO
 

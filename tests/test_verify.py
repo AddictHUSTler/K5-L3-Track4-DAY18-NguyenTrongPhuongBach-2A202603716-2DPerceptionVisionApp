@@ -96,15 +96,22 @@ class VerifyTests(unittest.TestCase):
     def test_legacy_metric_written_in_prose_is_accepted(self):
         self.add_demo()
         text = self.report.read_text(encoding="utf-8")
-        self.report.write_text(text.replace("Kết quả test: Accuracy = 87,5%", "Test có accuracy 0.875."),
-                               encoding="utf-8")
-        self.assertEqual(self.run_check()[0], 0)
+        claims = (
+            "Test có accuracy 0.875.",
+            "Test: 64 ảnh, 151 vật, cổng 3 ngày 2. Ở conf 0.4: recall khong_mu 0.74, precision 0.81.",
+        )
+        for claim in claims:
+            with self.subTest(claim=claim):
+                self.report.write_text(text.replace("Kết quả test: Accuracy = 87,5%", claim),
+                                       encoding="utf-8")
+                code, output = self.run_check()
+                self.assertEqual(code, 0, output)
 
     def test_val_metric_is_not_test_metric(self):
         self.add_demo()
         text = self.report.read_text(encoding="utf-8")
         self.report.write_text(
-            text.replace("Kết quả test: Accuracy = 87,5%", "Test chưa chạy, hiện chỉ có val accuracy 0.875."),
+            text.replace("Kết quả test: Accuracy = 87,5%", "Test: chưa chạy, hiện chỉ có val accuracy 0.875."),
             encoding="utf-8",
         )
         code, output = self.run_check()
